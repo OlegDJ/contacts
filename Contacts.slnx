@@ -4,6 +4,7 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="Contacts.Entities/Contacts.Entities.csproj" Id="a07f9aa1-b71e-4015-a5d6-3159c9b2c086" />
+  <Project Path="Contacts.Services/Contacts.Services.csproj" Id="79a62b19-5b79-4ee7-b244-74b1f011ee17" />
   <Project Path="Contacts.Tests/Contacts.Tests.csproj" />
   <Project Path="Contacts.WebApp/Contacts.WebApp.csproj" />
   <Project Path="Dtos/Contacts.Dtos.csproj" Id="d9d272f7-84d7-48e3-9df5-95aead94ec7d" />
