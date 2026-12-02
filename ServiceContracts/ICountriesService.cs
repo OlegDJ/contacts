@@ -12,5 +12,6 @@ public interface ICountriesService
 
     Task<CountryResponse?> EditCountry(CountryEditRequest? request);
 
+    /// <returns>True if the country was deleted; false if not found.</returns>
     Task<bool> DeleteCountry(Guid? id);
 }
