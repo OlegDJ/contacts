@@ -3,5 +3,9 @@
     <File Path="LICENSE" />
     <File Path="README.md" />
   </Folder>
+  <Project Path="Contacts.Entities/Contacts.Entities.csproj" Id="a07f9aa1-b71e-4015-a5d6-3159c9b2c086" />
+  <Project Path="Contacts.Tests/Contacts.Tests.csproj" />
   <Project Path="Contacts.WebApp/Contacts.WebApp.csproj" />
+  <Project Path="Dtos/Contacts.Dtos.csproj" Id="d9d272f7-84d7-48e3-9df5-95aead94ec7d" />
+  <Project Path="ServiceContracts/Contacts.ServiceContracts.csproj" Id="22f2c3e7-e80a-41c7-b41b-a2d87ccb5a5a" />
 </Solution>

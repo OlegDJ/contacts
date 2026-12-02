@@ -10,4 +10,10 @@
     <Folder Include="wwwroot\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Contacts.Entities\Contacts.Entities.csproj" />
+    <ProjectReference Include="..\Dtos\Contacts.Dtos.csproj" />
+    <ProjectReference Include="..\ServiceContracts\Contacts.ServiceContracts.csproj" />
+  </ItemGroup>
+
 </Project>
