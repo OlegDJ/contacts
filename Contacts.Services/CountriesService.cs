@@ -1,31 +1,46 @@
 ﻿using Contacts.ServiceContracts;
 using Contacts.Dtos.Countries;
+using Contacts.Entities;
 
 namespace Contacts.Services;
 
 public class CountriesService : ICountriesService
 {
-    public Task<CountryResponse?> AddCountry(CountryAddRequest? request)
+    readonly List<Country> _countries = [];
+
+    public async Task<CountryResponse?> AddCountry(CountryAddRequest? request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.Name == null) throw new NullReferenceException();
+
+        Country country = request.ToCountry();
+
+        if (_countries.Any(c => c.Name == request.Name))
+            throw new ArgumentException($"Country with {request.Name} already exists.");
+
+        country.Id = Guid.NewGuid();
+
+        _countries.Add(country);
+
+        return country.ToCountryResponse();
+    }
+
+    public async Task<bool> DeleteCountry(Guid? id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<bool> DeleteCountry(Guid? id)
+    public async Task<CountryResponse?> EditCountry(CountryEditRequest? request)
     {
         throw new NotImplementedException();
     }
 
-    public Task<CountryResponse?> EditCountry(CountryEditRequest? request)
+    public async Task<List<CountryResponse>?> GetAllCountries()
     {
         throw new NotImplementedException();
     }
 
-    public Task<List<CountryResponse>?> GetAllCountries()
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<CountryResponse?> GetCountryById(Guid? id)
+    public async Task<CountryResponse?> GetCountryById(Guid? id)
     {
         throw new NotImplementedException();
     }
