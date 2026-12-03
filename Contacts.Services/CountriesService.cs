@@ -8,6 +8,16 @@ public class CountriesService : ICountriesService
 {
     readonly List<Country> _countries = [];
 
+    public async Task<CountryResponse?> GetCountryById(Guid? id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<List<CountryResponse>?> GetAllCountries()
+    {
+        return [.. _countries.Select(c => c.ToCountryResponse())];
+    }
+
     public async Task<CountryResponse?> AddCountry(CountryAddRequest? request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -25,22 +35,12 @@ public class CountriesService : ICountriesService
         return country.ToCountryResponse();
     }
 
-    public async Task<bool> DeleteCountry(Guid? id)
-    {
-        throw new NotImplementedException();
-    }
-
     public async Task<CountryResponse?> EditCountry(CountryEditRequest? request)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<List<CountryResponse>?> GetAllCountries()
-    {
-        throw new NotImplementedException();
-    }
-
-    public async Task<CountryResponse?> GetCountryById(Guid? id)
+    public async Task<bool> DeleteCountry(Guid? id)
     {
         throw new NotImplementedException();
     }
