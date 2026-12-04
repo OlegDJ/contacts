@@ -1,6 +1,6 @@
 ﻿namespace Contacts.Dtos.Enums;
 
-public enum Genders
+public enum Gender
 {
     Male,
     Female,

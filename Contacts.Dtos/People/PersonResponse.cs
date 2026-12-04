@@ -1,10 +1,12 @@
-﻿namespace Contacts.Dtos.People;
+﻿using Contacts.Dtos.Enums;
+
+namespace Contacts.Dtos.People;
 
 public record PersonResponse(
     Guid Id,
     string Name,
     string? Surname,
-    string? Gender,
+    Gender? Gender,
     DateOnly? BirthDate,
     string? EmailAddress,
     string? PhoneNumber,

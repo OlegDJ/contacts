@@ -1,6 +1,6 @@
 ﻿namespace Contacts.Dtos.Enums;
 
-public enum PersonFields
+public enum PersonField
 {
     Name,
     Surname,
@@ -9,5 +9,6 @@ public enum PersonFields
     EmailAddress,
     PhoneNumber,
     HomeAddress,
+    Country,
     Note
 }

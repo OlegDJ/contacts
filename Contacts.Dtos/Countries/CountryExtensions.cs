@@ -16,7 +16,11 @@ public static class CountryExtensions
 
     public static Country ToCountry(this CountryEditRequest request)
     {
-        return MapRequestToCountry(request);
+        Country country = MapRequestToCountry(request);
+
+        country.Id = request.Id;
+        
+        return country;
     }
 
     private static Country MapRequestToCountry(CountryRequest request)

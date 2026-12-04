@@ -1,4 +1,5 @@
-﻿using Contacts.Entities;
+﻿using Contacts.Dtos.Enums;
+using Contacts.Entities;
 
 namespace Contacts.Dtos.People;
 
@@ -10,7 +11,7 @@ public static class PersonExtensions
             person.Id,
             person.Name,
             person.Surname,
-            person.Gender,
+            ParseGender(person.Gender),
             person.BirthDate,
             person.EmailAddress,
             person.PhoneNumber,
@@ -20,6 +21,15 @@ public static class PersonExtensions
         );
     }
 
+    private static Gender? ParseGender(string? gender)
+    {
+        if (gender == null) return null;
+
+        if (!Enum.TryParse(gender, out Gender result) || !Enum.IsDefined(result))
+            throw new InvalidOperationException($"Invalid gender \"{gender}\".");
+        else return result;
+    }
+
     public static Person ToPerson(this PersonAddRequest request)
     {
         return MapRequestToPerson(request);
@@ -27,7 +37,11 @@ public static class PersonExtensions
 
     public static Person ToPerson(this PersonEditRequest request)
     {
-        return MapRequestToPerson(request);
+        Person person = MapRequestToPerson(request);
+
+        person.Id = request.Id;
+
+        return person;
     }
 
     private static Person MapRequestToPerson(PersonRequest request)

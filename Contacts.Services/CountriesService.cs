@@ -1,6 +1,7 @@
 ﻿using Contacts.ServiceContracts;
 using Contacts.Dtos.Countries;
 using Contacts.Entities;
+using Contacts.Dtos.Validation;
 
 namespace Contacts.Services;
 
@@ -8,26 +9,20 @@ public class CountriesService : ICountriesService
 {
     readonly List<Country> _countries = [];
 
-    public async Task<CountryResponse?> GetCountryById(Guid? id)
-    {
-        throw new NotImplementedException();
-    }
+    public async Task<CountryResponse?> GetCountryById(Guid id) =>
+        _countries.FirstOrDefault(c => c.Id == id)?.ToCountryResponse();
 
-    public async Task<List<CountryResponse>?> GetAllCountries()
-    {
-        return [.. _countries.Select(c => c.ToCountryResponse())];
-    }
+    public async Task<List<CountryResponse>> GetAllCountries() =>
+        [.. _countries.Select(c => c.ToCountryResponse())];
 
-    public async Task<CountryResponse?> AddCountry(CountryAddRequest? request)
+    public async Task<CountryResponse?> AddCountry(CountryAddRequest request)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        if (request.Name == null) throw new NullReferenceException();
+        ValidationHelper.ValidateModel(request);
+
+        if (_countries.Any(c => c.Name.Equals(request.Name, StringComparison.OrdinalIgnoreCase)))
+            return null;
 
         Country country = request.ToCountry();
-
-        if (_countries.Any(c => c.Name == request.Name))
-            throw new ArgumentException($"Country with {request.Name} already exists.");
-
         country.Id = Guid.NewGuid();
 
         _countries.Add(country);
@@ -35,12 +30,12 @@ public class CountriesService : ICountriesService
         return country.ToCountryResponse();
     }
 
-    public async Task<CountryResponse?> EditCountry(CountryEditRequest? request)
+    public async Task<CountryResponse?> EditCountry(CountryEditRequest request)
     {
         throw new NotImplementedException();
     }
 
-    public async Task<bool> DeleteCountry(Guid? id)
+    public async Task<bool> DeleteCountry(Guid id)
     {
         throw new NotImplementedException();
     }

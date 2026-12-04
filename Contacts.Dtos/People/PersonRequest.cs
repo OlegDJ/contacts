@@ -13,7 +13,7 @@ public abstract record PersonRequest
     [StringLength(100)]
     public string? Surname { get; init; }
 
-    public Genders? Gender { get; init; }
+    public Gender? Gender { get; init; }
 
     [PastDate]
     [DataType(DataType.Date)]
