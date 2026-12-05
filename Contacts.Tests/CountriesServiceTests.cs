@@ -15,69 +15,88 @@ public class CountriesServiceTests
 
     #region GetCountryById
     [Fact]
-    public async Task GetCountryById_NullCountries()
+    public async Task GetCountryById_NoCountries_ReturnsNull()
     {
-        Guid id = Guid.NewGuid();
+        CountryResponse? response = await _countriesService.GetCountryById(Guid.NewGuid());
 
-        CountryResponse? getResponse = await _countriesService.GetCountryById(id);
-
-        Assert.Null(getResponse);
+        Assert.Null(response);
     }
 
     [Fact]
-    public async Task GetCountryById_InvalidId()
+    public async Task GetCountryById_UnknownId_ReturnsNull()
     {
-        CountryAddRequest request = new() { Name = "USA" };
-        await _countriesService.AddCountry(request);
+        await AddValidCountry("USA");
 
-        Guid invalidId = Guid.NewGuid();
-        CountryResponse? getResponse = await _countriesService.GetCountryById(invalidId);
-        Assert.Null(getResponse);
+        CountryResponse? response = await _countriesService.GetCountryById(Guid.NewGuid());
+
+        Assert.Null(response);
     }
 
     [Fact]
-    public async Task GetCountryById_ValidId()
+    public async Task GetCountryById_ExistingId_ReturnsMatchingCountry()
     {
-        CountryAddRequest request = new() { Name = "USA" };
+        await AddValidCountry("USA", "+1");
+        CountryResponse poland = await AddValidCountry("Poland", "+48");
 
-        CountryResponse? addResponse = await _countriesService.AddCountry(request);
-        if (addResponse == null) Assert.Fail();
+        CountryResponse? response = await _countriesService.GetCountryById(poland.Id);
 
-        CountryResponse? getResponse = await _countriesService.GetCountryById(addResponse.Id);
-        Assert.Equal<CountryResponse>(addResponse, getResponse);
+        Assert.Equal(poland, response);
     }
     #endregion
 
     #region GetAllCountries
     [Fact]
-    public async Task GetAllCountries_EmptyCountries()
+    public async Task GetAllCountries_NoCountries_ReturnsEmptyList()
     {
-        List<CountryResponse> actualResponse = await _countriesService.GetAllCountries();
+        List<CountryResponse> response = await _countriesService.GetAllCountries();
 
-        Assert.Empty(actualResponse);
+        Assert.Empty(response);
     }
 
     [Fact]
-    public async Task GetAllCountries_ValidCountries_Multiple()
+    public async Task GetAllCountries_MultipleCountries_ReturnsAllOfThem()
     {
-        CountryAddRequest request1 = new() { Name = "USA" };
-        CountryResponse? addResponse1 = await _countriesService.AddCountry(request1);
-        
-        CountryAddRequest request2 = new() { Name = "Poland" };
-        CountryResponse? addResponse2 = await _countriesService.AddCountry(request2);
+        CountryResponse usa = await AddValidCountry("USA", "+1");
+        CountryResponse poland = await AddValidCountry("Poland", "+48");
 
-        List<CountryResponse> getResponse = await _countriesService.GetAllCountries();
-        Assert.Contains(addResponse1, getResponse);
-        Assert.Contains(addResponse2, getResponse);
+        List<CountryResponse> response = await _countriesService.GetAllCountries();
+
+        Assert.Equal(2, response.Count);
+        Assert.Contains(usa, response);
+        Assert.Contains(poland, response);
+    }
+
+    [Fact]
+    public async Task GetAllCountries_ModifyingReturnedList_DoesNotAffectStoredCountries()
+    {
+        await AddValidCountry("USA");
+
+        List<CountryResponse> firstResponse = await _countriesService.GetAllCountries();
+        firstResponse.Clear();
+
+        List<CountryResponse> secondResponse = await _countriesService.GetAllCountries();
+        Assert.Single(secondResponse);
     }
     #endregion
 
     #region AddCountry
     [Fact]
-    public async Task AddCountry_NullName()
+    public async Task AddCountry_NullRequest_ThrowsArgumentNullException()
     {
-        CountryAddRequest request = new() { Name = null!, PhoneCode = "+1" };
-        
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+        {
+            await _countriesService.AddCountry(null!);
+        });
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task AddCountry_MissingName_ThrowsArgumentException(string? name)
+    {
+        CountryAddRequest request = new() { Name = name! };
+
         await Assert.ThrowsAsync<ArgumentException>(async () =>
         {
             await _countriesService.AddCountry(request);
@@ -85,69 +104,324 @@ public class CountriesServiceTests
     }
 
     [Fact]
-    public async Task AddCountry_DuplicateNames_SameCase()
+    public async Task AddCountry_NameLongerThanLimit_ThrowsArgumentException()
     {
-        CountryAddRequest request = new() { Name = "USA" };
+        CountryAddRequest request = new() { Name = new string('a', 101) };
 
-        await _countriesService.AddCountry(request);
-        
-        CountryResponse? duplicateResponse = await _countriesService.AddCountry(request);
-        Assert.Null(duplicateResponse);
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
+        {
+            await _countriesService.AddCountry(request);
+        });
     }
 
     [Fact]
-    public async Task AddCountry_DuplicateNames_DifferentCase()
+    public async Task AddCountry_NameAtLimit_ReturnsAddedCountry()
     {
-        CountryAddRequest uppercaseRequest = new() { Name = "USA" };
-        await _countriesService.AddCountry(uppercaseRequest);
+        string name = new('a', 100);
 
-        CountryAddRequest lowercaseRequest = new() { Name = "usa" };
-        CountryResponse? lowercaseResponse = await _countriesService.AddCountry(lowercaseRequest);
-        Assert.Null(lowercaseResponse);
+        CountryResponse response = await AddValidCountry(name);
+
+        Assert.Equal(name, response.Name);
     }
 
     [Fact]
-    public async Task AddCountry_ValidRequest_Full()
+    public async Task AddCountry_PhoneCodeLongerThanLimit_ThrowsArgumentException()
     {
-        CountryAddRequest request = new() { Name = "USA", PhoneCode = "+1" };
+        CountryAddRequest request = new() { Name = "USA", PhoneCode = "+12345" };
 
-        CountryResponse? addResponse = await _countriesService.AddCountry(request);
-        Assert.NotNull(addResponse);
-        Assert.NotEqual(Guid.Empty, addResponse.Id);
-
-        List<CountryResponse> getResponse = await _countriesService.GetAllCountries();
-        Assert.Contains(addResponse, getResponse);
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
+        {
+            await _countriesService.AddCountry(request);
+        });
     }
 
     [Fact]
-    public async Task AddCountry_ValidRequest_NoPhoneCode()
+    public async Task AddCountry_PhoneCodeAtLimit_ReturnsAddedCountry()
     {
-        CountryAddRequest request = new() { Name = "USA" };
+        CountryResponse response = await AddValidCountry("USA", "+1234");
 
-        CountryResponse? addResponse = await _countriesService.AddCountry(request);
-        Assert.NotNull(addResponse);
-        Assert.NotEqual(Guid.Empty, addResponse.Id);
-
-        List<CountryResponse> getResponse = await _countriesService.GetAllCountries();
-        Assert.Contains(addResponse, getResponse);
+        Assert.Equal("+1234", response.PhoneCode);
     }
 
     [Fact]
-    public async Task AddCountry_ValidRequest_Multiple_NoPhoneCode()
+    public async Task AddCountry_InvalidRequest_DoesNotStoreCountry()
     {
-        CountryAddRequest request1 = new() { Name = "USA" };
-        CountryResponse? addResponse1 = await _countriesService.AddCountry(request1);
-        Assert.NotNull(addResponse1);
-        Assert.NotEqual(Guid.Empty, addResponse1.Id);
+        CountryAddRequest request = new() { Name = string.Empty };
 
-        CountryAddRequest request2 = new() { Name = "Poland" };
-        CountryResponse? addResponse2 = await _countriesService.AddCountry(request2);
-        Assert.NotNull(addResponse2);
-        Assert.NotEqual(Guid.Empty, addResponse2.Id);
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
+        {
+            await _countriesService.AddCountry(request);
+        });
 
-        List<CountryResponse> getResponse = await _countriesService.GetAllCountries();
-        Assert.Contains(addResponse1, getResponse);
-        Assert.Contains(addResponse2, getResponse);
+        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        Assert.Empty(countries);
+    }
+
+    [Fact]
+    public async Task AddCountry_ValidRequest_ReturnsCountryWithGeneratedId()
+    {
+        CountryResponse response = await AddValidCountry("USA", "+1");
+
+        Assert.NotEqual(Guid.Empty, response.Id);
+        Assert.Equal("USA", response.Name);
+        Assert.Equal("+1", response.PhoneCode);
+    }
+
+    [Fact]
+    public async Task AddCountry_NoPhoneCode_ReturnsCountryWithNullPhoneCode()
+    {
+        CountryResponse response = await AddValidCountry("USA");
+
+        Assert.Null(response.PhoneCode);
+    }
+
+    [Fact]
+    public async Task AddCountry_ValidRequest_CountryCanBeRetrievedById()
+    {
+        CountryResponse added = await AddValidCountry("USA", "+1");
+
+        CountryResponse? retrieved = await _countriesService.GetCountryById(added.Id);
+
+        Assert.Equal(added, retrieved);
+    }
+
+    [Fact]
+    public async Task AddCountry_DifferentNames_AssignsUniqueIds()
+    {
+        CountryResponse usa = await AddValidCountry("USA");
+        CountryResponse poland = await AddValidCountry("Poland");
+
+        Assert.NotEqual(usa.Id, poland.Id);
+    }
+
+    [Fact]
+    public async Task AddCountry_SamePhoneCodeDifferentNames_AddsBoth()
+    {
+        await AddValidCountry("USA", "+1");
+        await AddValidCountry("Canada", "+1");
+
+        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+
+        Assert.Equal(2, countries.Count);
+    }
+
+    [Theory]
+    [InlineData("USA")]
+    [InlineData("usa")]
+    [InlineData("UsA")]
+    public async Task AddCountry_DuplicateName_ReturnsNullAndKeepsOriginal(string duplicateName)
+    {
+        CountryResponse original = await AddValidCountry("USA", "+1");
+
+        CountryResponse? duplicate = await _countriesService.AddCountry(
+            new() { Name = duplicateName, PhoneCode = "+999" }
+        );
+
+        Assert.Null(duplicate);
+        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        Assert.Single(countries);
+        Assert.Equal(original, countries[0]);
     }
     #endregion
+
+    #region EditCountry
+    [Fact]
+    public async Task EditCountry_NullRequest_ThrowsArgumentNullException()
+    {
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+        {
+            await _countriesService.EditCountry(null!);
+        });
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public async Task EditCountry_MissingName_ThrowsArgumentException(string? name)
+    {
+        CountryResponse usa = await AddValidCountry("USA");
+        CountryEditRequest request = new() { Id = usa.Id, Name = name! };
+
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
+        {
+            await _countriesService.EditCountry(request);
+        });
+    }
+
+    [Fact]
+    public async Task EditCountry_NameLongerThanLimit_ThrowsArgumentException()
+    {
+        CountryResponse usa = await AddValidCountry("USA");
+        CountryEditRequest request = new() { Id = usa.Id, Name = new string('a', 101) };
+
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
+        {
+            await _countriesService.EditCountry(request);
+        });
+    }
+
+    [Fact]
+    public async Task EditCountry_PhoneCodeLongerThanLimit_ThrowsArgumentException()
+    {
+        CountryResponse usa = await AddValidCountry("USA");
+        CountryEditRequest request = new() { Id = usa.Id, Name = "USA", PhoneCode = "+12345" };
+
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
+        {
+            await _countriesService.EditCountry(request);
+        });
+    }
+
+    [Fact]
+    public async Task EditCountry_InvalidRequest_DoesNotChangeStoredCountry()
+    {
+        CountryResponse usa = await AddValidCountry("USA", "+1");
+        CountryEditRequest request = new() { Id = usa.Id, Name = string.Empty, PhoneCode = "+999" };
+
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
+        {
+            await _countriesService.EditCountry(request);
+        });
+
+        CountryResponse? stored = await _countriesService.GetCountryById(usa.Id);
+        Assert.Equal(usa, stored);
+    }
+
+    [Fact]
+    public async Task EditCountry_UnknownId_ReturnsNull()
+    {
+        await AddValidCountry("USA");
+        CountryEditRequest request = new() { Id = Guid.NewGuid(), Name = "Poland" };
+
+        CountryResponse? response = await _countriesService.EditCountry(request);
+
+        Assert.Null(response);
+    }
+
+    [Fact]
+    public async Task EditCountry_UnknownId_DoesNotAddCountry()
+    {
+        await AddValidCountry("USA");
+        CountryEditRequest request = new() { Id = Guid.NewGuid(), Name = "Poland" };
+
+        await _countriesService.EditCountry(request);
+
+        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        Assert.Single(countries);
+    }
+
+    [Fact]
+    public async Task EditCountry_ValidRequest_ReturnsUpdatedCountryWithSameId()
+    {
+        CountryResponse usa = await AddValidCountry("USA", "+1");
+        CountryEditRequest request = new() { Id = usa.Id, Name = "Poland", PhoneCode = "+48" };
+
+        CountryResponse? response = await _countriesService.EditCountry(request);
+
+        Assert.NotNull(response);
+        Assert.Equal(usa.Id, response.Id);
+        Assert.Equal("Poland", response.Name);
+        Assert.Equal("+48", response.PhoneCode);
+    }
+
+    [Fact]
+    public async Task EditCountry_ValidRequest_ChangesAreVisibleWhenRetrievedById()
+    {
+        CountryResponse usa = await AddValidCountry("USA", "+1");
+        CountryEditRequest request = new() { Id = usa.Id, Name = "Poland", PhoneCode = "+48" };
+
+        CountryResponse? edited = await _countriesService.EditCountry(request);
+
+        CountryResponse? retrieved = await _countriesService.GetCountryById(usa.Id);
+        Assert.Equal(edited, retrieved);
+    }
+
+    [Fact]
+    public async Task EditCountry_ValidRequest_DoesNotChangeCountryCount()
+    {
+        CountryResponse usa = await AddValidCountry("USA");
+        await AddValidCountry("Canada");
+        CountryEditRequest request = new() { Id = usa.Id, Name = "Poland" };
+
+        await _countriesService.EditCountry(request);
+
+        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        Assert.Equal(2, countries.Count);
+    }
+
+    [Fact]
+    public async Task EditCountry_ValidRequest_DoesNotAffectOtherCountries()
+    {
+        CountryResponse usa = await AddValidCountry("USA", "+1");
+        CountryResponse canada = await AddValidCountry("Canada", "+1");
+        CountryEditRequest request = new() { Id = usa.Id, Name = "Poland", PhoneCode = "+48" };
+
+        await _countriesService.EditCountry(request);
+
+        CountryResponse? retrieved = await _countriesService.GetCountryById(canada.Id);
+        Assert.Equal(canada, retrieved);
+    }
+
+    [Fact]
+    public async Task EditCountry_NoPhoneCode_ClearsExistingPhoneCode()
+    {
+        CountryResponse usa = await AddValidCountry("USA", "+1");
+        CountryEditRequest request = new() { Id = usa.Id, Name = "USA" };
+
+        CountryResponse? response = await _countriesService.EditCountry(request);
+
+        Assert.NotNull(response);
+        Assert.Null(response.PhoneCode);
+    }
+
+    [Fact]
+    public async Task EditCountry_SameData_ReturnsCountryInsteadOfNull()
+    {
+        CountryResponse usa = await AddValidCountry("USA", "+1");
+        CountryEditRequest request = new() { Id = usa.Id, Name = "USA", PhoneCode = "+1" };
+
+        CountryResponse? response = await _countriesService.EditCountry(request);
+
+        Assert.Equal(usa, response);
+    }
+
+    [Fact]
+    public async Task EditCountry_OnlyNameCaseChanged_ReturnsUpdatedCountry()
+    {
+        CountryResponse usa = await AddValidCountry("usa");
+        CountryEditRequest request = new() { Id = usa.Id, Name = "USA" };
+
+        CountryResponse? response = await _countriesService.EditCountry(request);
+
+        Assert.NotNull(response);
+        Assert.Equal("USA", response.Name);
+    }
+
+    [Theory]
+    [InlineData("Poland")]
+    [InlineData("poland")]
+    [InlineData("PoLaNd")]
+    public async Task EditCountry_NameTakenByAnotherCountry_ReturnsNullAndKeepsOriginal(string takenName)
+    {
+        CountryResponse usa = await AddValidCountry("USA", "+1");
+        await AddValidCountry("Poland", "+48");
+        CountryEditRequest request = new() { Id = usa.Id, Name = takenName, PhoneCode = "+999" };
+
+        CountryResponse? response = await _countriesService.EditCountry(request);
+
+        Assert.Null(response);
+        CountryResponse? stored = await _countriesService.GetCountryById(usa.Id);
+        Assert.Equal(usa, stored);
+    }
+    #endregion
+
+    private async Task<CountryResponse> AddValidCountry(string name, string? phoneCode = null)
+    {
+        CountryAddRequest request = new() { Name = name, PhoneCode = phoneCode };
+
+        CountryResponse? response = await _countriesService.AddCountry(request);
+        Assert.NotNull(response);
+
+        return response;
+    }
 }
