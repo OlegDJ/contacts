@@ -413,6 +413,97 @@ public class CountriesServiceTests
         CountryResponse? stored = await _countriesService.GetCountryById(usa.Id);
         Assert.Equal(usa, stored);
     }
+
+    [Fact]
+    public async Task EditCountry_DeletedCountryId_ReturnsNull()
+    {
+        CountryResponse usa = await AddValidCountry("USA");
+        await _countriesService.DeleteCountry(usa.Id);
+
+        CountryResponse? response = await _countriesService.EditCountry(
+            new() { Id = usa.Id, Name = "Poland" }
+        );
+
+        Assert.Null(response);
+    }
+    #endregion
+
+    #region DeleteCountry
+    [Fact]
+    public async Task DeleteCountry_NoCountries_ReturnsFalse()
+    {
+        bool result = await _countriesService.DeleteCountry(Guid.NewGuid());
+
+        Assert.False(result);
+    }
+
+    [Fact]
+    public async Task DeleteCountry_UnknownId_ReturnsFalse()
+    {
+        await AddValidCountry("USA");
+
+        bool result = await _countriesService.DeleteCountry(Guid.NewGuid());
+
+        Assert.False(result);
+    }
+
+    [Fact]
+    public async Task DeleteCountry_UnknownId_DoesNotRemoveAnyCountry()
+    {
+        await AddValidCountry("USA");
+
+        await _countriesService.DeleteCountry(Guid.NewGuid());
+
+        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        Assert.Single(countries);
+    }
+
+    [Fact]
+    public async Task DeleteCountry_ExistingId_ReturnsTrue()
+    {
+        CountryResponse usa = await AddValidCountry("USA");
+
+        bool result = await _countriesService.DeleteCountry(usa.Id);
+
+        Assert.True(result);
+    }
+
+    [Fact]
+    public async Task DeleteCountry_ExistingId_CountryCannotBeRetrievedById()
+    {
+        CountryResponse usa = await AddValidCountry("USA");
+
+        await _countriesService.DeleteCountry(usa.Id);
+
+        CountryResponse? retrieved = await _countriesService.GetCountryById(usa.Id);
+        Assert.Null(retrieved);
+    }
+
+    [Fact]
+    public async Task DeleteCountry_ExistingId_DoesNotAffectOtherCountries()
+    {
+        CountryResponse usa = await AddValidCountry("USA", "+1");
+        CountryResponse poland = await AddValidCountry("Poland", "+48");
+        CountryResponse canada = await AddValidCountry("Canada", "+1");
+
+        await _countriesService.DeleteCountry(poland.Id);
+
+        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        Assert.Equal(2, countries.Count);
+        Assert.Contains(usa, countries);
+        Assert.Contains(canada, countries);
+    }
+
+    [Fact]
+    public async Task DeleteCountry_ThenAddSameName_AddsCountryWithNewId()
+    {
+        CountryResponse original = await AddValidCountry("USA");
+        await _countriesService.DeleteCountry(original.Id);
+
+        CountryResponse readded = await AddValidCountry("USA");
+
+        Assert.NotEqual(original.Id, readded.Id);
+    }
     #endregion
 
     private async Task<CountryResponse> AddValidCountry(string name, string? phoneCode = null)

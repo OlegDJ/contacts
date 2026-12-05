@@ -49,8 +49,6 @@ public class CountriesService : ICountriesService
         return country.ToCountryResponse();
     }
 
-    public async Task<bool> DeleteCountry(Guid id)
-    {
-        throw new NotImplementedException();
-    }
+    public async Task<bool> DeleteCountry(Guid id) =>
+        _countries.RemoveAll(c => c.Id == id) > 0;
 }
