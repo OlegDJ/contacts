@@ -1,13 +1,13 @@
 ﻿using Contacts.ServiceContracts;
-using Contacts.Dtos.Countries;
 using Contacts.Entities;
+using Contacts.Dtos.Countries;
 using Contacts.Dtos.Validation;
 
 namespace Contacts.Services;
 
 public class CountriesService : ICountriesService
 {
-    readonly List<Country> _countries = [];
+    private readonly List<Country> _countries = [];
 
     public async Task<CountryResponse?> GetCountryById(Guid id) =>
         _countries.FirstOrDefault(c => c.Id == id)?.ToCountryResponse();
@@ -19,7 +19,9 @@ public class CountriesService : ICountriesService
     {
         ValidationHelper.ValidateModel(request);
 
-        if (_countries.Any(c => c.Name.Equals(request.Name, StringComparison.OrdinalIgnoreCase)))
+        if (_countries.Any(c =>
+            c.Name.Equals(request.Name, StringComparison.OrdinalIgnoreCase)
+        ))
             return null;
 
         Country country = request.ToCountry();

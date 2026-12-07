@@ -7,8 +7,6 @@ public class PastDateAttribute : ValidationAttribute
 {
     public PastDateAttribute() : base("The {0} field must not be in the future.") { }
 
-    public override bool IsValid(object? value)
-    {
-        return value is not DateOnly date || date <= DateOnly.FromDateTime(DateTime.Today);
-    }
+    public override bool IsValid(object? value) =>
+        value is not DateOnly date || date <= DateOnly.FromDateTime(DateTime.Today);
 }

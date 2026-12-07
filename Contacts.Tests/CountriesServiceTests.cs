@@ -1,6 +1,6 @@
-﻿using Contacts.Dtos.Countries;
+﻿using Contacts.Services;
 using Contacts.ServiceContracts;
-using Contacts.Services;
+using Contacts.Dtos.Countries;
 
 namespace Contacts.Tests;
 

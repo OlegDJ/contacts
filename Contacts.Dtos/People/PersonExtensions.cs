@@ -1,5 +1,5 @@
-﻿using Contacts.Dtos.Enums;
-using Contacts.Entities;
+﻿using Contacts.Entities;
+using Contacts.Dtos.Enums;
 
 namespace Contacts.Dtos.People;
 
