@@ -9,8 +9,13 @@ public interface IPeopleService
 
     Task<List<PersonResponse>> GetAllPeople();
 
-    /// <returns>Filtered list of PersonResponse if succeeded; otherwise, empty list.</returns>
-    Task<List<PersonResponse>> GetFilteredPeople(PersonField filterField, string filterTerm);
+    /// <returns>
+    /// Filtered list of PersonResponse if succeeded; otherwise, empty list.
+    /// </returns>
+    Task<List<PersonResponse>> GetFilteredPeople(
+        PersonField filterField,
+        string filterTerm
+    );
 
     /// <param name="people">
     /// List of PersonResponse to sort. This original instance is not modified.

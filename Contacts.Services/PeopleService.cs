@@ -3,6 +3,7 @@ using Contacts.Entities;
 using Contacts.Dtos.People;
 using Contacts.Dtos.Enums;
 using Contacts.Dtos.Validation;
+using Contacts.Services.Extensions;
 
 namespace Contacts.Services;
 
@@ -18,12 +19,19 @@ public class PeopleService(ICountriesService countriesService) : IPeopleService
     public async Task<List<PersonResponse>> GetAllPeople() =>
         [.. _people.Select(p => p.ToPersonResponse())];
 
-    public async Task<List<PersonResponse>> GetFilteredPeople(PersonField filterField, string filterTerm)
+    public async Task<List<PersonResponse>> GetFilteredPeople(
+        PersonField filterField,
+        string filterTerm
+    )
     {
         throw new NotImplementedException();
     }
 
-    public async Task<List<PersonResponse>> SortPeople(List<PersonResponse> people, PersonField sortField, SortOrder sortOrder)
+    public async Task<List<PersonResponse>> SortPeople(
+        List<PersonResponse> people,
+        PersonField sortField,
+        SortOrder sortOrder
+    )
     {
         throw new NotImplementedException();
     }
@@ -33,8 +41,7 @@ public class PeopleService(ICountriesService countriesService) : IPeopleService
         ValidationHelper.ValidateModel(request);
 
         if (request.CountryId is Guid countryId &&
-            await _countriesService.GetCountryById(countryId) == null
-        )
+            await _countriesService.GetCountryById(countryId) == null)
             return null;
 
         Person person = request.ToPerson();
@@ -50,8 +57,7 @@ public class PeopleService(ICountriesService countriesService) : IPeopleService
         ValidationHelper.ValidateModel(request);
 
         if (request.CountryId is Guid countryId &&
-            await _countriesService.GetCountryById(countryId) == null
-        )
+            await _countriesService.GetCountryById(countryId) == null)
             return null;
 
         Person? person = _people.FirstOrDefault(p => p.Id == request.Id);

@@ -1,8 +1,8 @@
-﻿using Contacts.Dtos.Countries;
-using Contacts.Dtos.Enums;
-using Contacts.Dtos.People;
+﻿using Contacts.Services;
 using Contacts.ServiceContracts;
-using Contacts.Services;
+using Contacts.Dtos.People;
+using Contacts.Dtos.Countries;
+using Contacts.Dtos.Enums;
 
 namespace Contacts.Tests;
 
