@@ -1,6 +1,7 @@
 ﻿using Contacts.Entities;
+using Contacts.Dtos.Countries;
 
-namespace Contacts.Dtos.Countries;
+namespace Contacts.Services.Extensions;
 
 public static class CountryExtensions
 {

@@ -13,6 +13,7 @@ public abstract record PersonRequest
     [StringLength(100)]
     public string? Surname { get; init; }
 
+    [EnumDataType(typeof(Gender))]
     public Gender? Gender { get; init; }
 
     [PastDate]
