@@ -1,4 +1,5 @@
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -9,5 +10,7 @@ if (builder.Environment.IsDevelopment())
 app.UseStaticFiles();
 app.UseRouting();
 app.MapControllers();
+
+app.MapGet("/", () => Results.Redirect("/home"));
 
 app.Run();
