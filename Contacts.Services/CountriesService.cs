@@ -34,11 +34,23 @@ public class CountriesService : ICountriesService
 
     public async Task<CountryResponse?> EditCountry(CountryEditRequest request)
     {
-        throw new NotImplementedException();
+        ValidationHelper.ValidateModel(request);
+
+        if (_countries.Any(c =>
+            c.Id != request.Id &&
+            c.Name.Equals(request.Name, StringComparison.OrdinalIgnoreCase)
+        ))
+            return null;
+
+        Country? country = _countries.FirstOrDefault(c => c.Id == request.Id);
+        if (country == null) return null;
+
+        country.Name = request.Name;
+        country.PhoneCode = request.PhoneCode;
+
+        return country.ToCountryResponse();
     }
 
-    public async Task<bool> DeleteCountry(Guid id)
-    {
-        throw new NotImplementedException();
-    }
+    public async Task<bool> DeleteCountry(Guid id) =>
+        _countries.RemoveAll(c => c.Id == id) > 0;
 }
