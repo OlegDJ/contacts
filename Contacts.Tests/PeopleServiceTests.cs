@@ -35,6 +35,19 @@ public class PeopleServiceTests
         new PersonAddRequest { Name = "John", Note = new string('a', 501) }
     ];
 
+    public static TheoryData<PersonField, string[]> AscendingOrders => new()
+    {
+        { PersonField.Name, ["Anna", "Bob", "Carl"] },
+        { PersonField.Surname, ["Bob", "Carl", "Anna"] },
+        { PersonField.Gender, ["Carl", "Anna", "Bob"] },
+        { PersonField.BirthDate, ["Carl", "Anna", "Bob"] },
+        { PersonField.EmailAddress, ["Bob", "Carl", "Anna"] },
+        { PersonField.PhoneNumber, ["Carl", "Anna", "Bob"] },
+        { PersonField.HomeAddress, ["Carl", "Anna", "Bob"] },
+        { PersonField.Country, ["Bob", "Carl", "Anna"] },
+        { PersonField.Note, ["Bob", "Carl", "Anna"] }
+    };
+
     #region GetPersonById
     [Fact]
     public async Task GetPersonById_NoPeople_ReturnsNull()
@@ -98,6 +111,206 @@ public class PeopleServiceTests
 
         List<PersonResponse> secondResponse = await _peopleService.GetAllPeople();
         Assert.Single(secondResponse);
+    }
+    #endregion
+
+    #region GetFilteredPeople
+    [Theory]
+    [InlineData(PersonField.Name, "nn")]
+    [InlineData(PersonField.Surname, "WALSK")]
+    [InlineData(PersonField.Gender, "fem")]
+    [InlineData(PersonField.BirthDate, "05.20")]
+    [InlineData(PersonField.EmailAddress, "ANNA@")]
+    [InlineData(PersonField.PhoneNumber, "123 456")]
+    [InlineData(PersonField.HomeAddress, "main")]
+    [InlineData(PersonField.Country, "pol")]
+    [InlineData(PersonField.Note, "rien")]
+    public async Task GetFilteredPeople_PartialTerm_ReturnsOnlyMatchingPerson(PersonField field, string term)
+    {
+        (PersonResponse anna, _) = await AddAnnaAndJohn();
+
+        List<PersonResponse> response = await _peopleService.GetFilteredPeople(field, term);
+
+        Assert.Equal(anna, Assert.Single(response));
+    }
+
+    [Fact]
+    public async Task GetFilteredPeople_MultipleMatches_ReturnsAllOfThem()
+    {
+        (PersonResponse anna, PersonResponse john) = await AddAnnaAndJohn();
+
+        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Name, "n");
+
+        List<PersonResponse> expected = [anna, john];
+        Assert.Equal(expected, response);
+    }
+
+    [Fact]
+    public async Task GetFilteredPeople_GenderTerm_MatchesOnlyFromStart()
+    {
+        (_, PersonResponse john) = await AddAnnaAndJohn();
+
+        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Gender, "male");
+
+        Assert.Equal(john, Assert.Single(response));
+    }
+
+    [Theory]
+    [InlineData(PersonField.Name, "Peter")]
+    [InlineData(PersonField.Gender, "ale")]
+    [InlineData(PersonField.BirthDate, "1990-05-20")]
+    [InlineData((PersonField)99, "Anna")]
+    public async Task GetFilteredPeople_NoMatch_ReturnsEmptyList(PersonField field, string term)
+    {
+        await AddAnnaAndJohn();
+
+        List<PersonResponse> response = await _peopleService.GetFilteredPeople(field, term);
+
+        Assert.Empty(response);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public async Task GetFilteredPeople_MissingTerm_ReturnsEmptyList(string? term)
+    {
+        await AddValidPerson("John");
+
+        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Name, term!);
+
+        Assert.Empty(response);
+    }
+
+    [Theory]
+    [InlineData(PersonField.Surname)]
+    [InlineData(PersonField.Gender)]
+    [InlineData(PersonField.BirthDate)]
+    [InlineData(PersonField.EmailAddress)]
+    [InlineData(PersonField.PhoneNumber)]
+    [InlineData(PersonField.HomeAddress)]
+    [InlineData(PersonField.Country)]
+    [InlineData(PersonField.Note)]
+    public async Task GetFilteredPeople_MissingFieldValue_ReturnsEmptyList(PersonField field)
+    {
+        await AddValidPerson("John");
+
+        List<PersonResponse> response = await _peopleService.GetFilteredPeople(field, "a");
+
+        Assert.Empty(response);
+    }
+
+    [Fact]
+    public async Task GetFilteredPeople_DeletedCountry_ReturnsEmptyList()
+    {
+        CountryResponse poland = await AddValidCountry("Poland");
+        await AddValidPerson(CreateFullRequest(poland.Id));
+        await _countriesService.DeleteCountry(poland.Id);
+
+        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Country, "Poland");
+
+        Assert.Empty(response);
+    }
+    #endregion
+
+    #region SortPeople
+    [Theory]
+    [MemberData(nameof(AscendingOrders))]
+    public async Task SortPeople_Ascending_ReturnsPeopleInAscendingOrder(PersonField field, string[] expectedNames)
+    {
+        List<PersonResponse> people = await AddPeopleToSort();
+
+        List<PersonResponse> response = await _peopleService.SortPeople(people, field, SortOrder.Asc);
+
+        Assert.Equal(expectedNames, response.Select(p => p.Name));
+    }
+
+    [Theory]
+    [MemberData(nameof(AscendingOrders))]
+    public async Task SortPeople_Descending_ReturnsPeopleInDescendingOrder(PersonField field, string[] expectedNames)
+    {
+        List<PersonResponse> people = await AddPeopleToSort();
+
+        List<PersonResponse> response = await _peopleService.SortPeople(people, field, SortOrder.Desc);
+
+        Assert.Equal(Enumerable.Reverse(expectedNames), response.Select(p => p.Name));
+    }
+
+    [Theory]
+    [InlineData(PersonField.Surname)]
+    [InlineData(PersonField.Gender)]
+    [InlineData(PersonField.BirthDate)]
+    [InlineData(PersonField.EmailAddress)]
+    [InlineData(PersonField.PhoneNumber)]
+    [InlineData(PersonField.HomeAddress)]
+    [InlineData(PersonField.Country)]
+    [InlineData(PersonField.Note)]
+    public async Task SortPeople_MissingFieldValue_IsFirstAscendingAndLastDescending(PersonField field)
+    {
+        (PersonResponse anna, _) = await AddAnnaAndJohn();
+        PersonResponse peter = await AddValidPerson("Peter");
+
+        List<PersonResponse> ascending = await _peopleService.SortPeople([anna, peter], field, SortOrder.Asc);
+        List<PersonResponse> descending = await _peopleService.SortPeople([peter, anna], field, SortOrder.Desc);
+
+        Assert.Equal(peter, ascending[0]);
+        Assert.Equal(peter, descending[^1]);
+    }
+
+    [Theory]
+    [InlineData(SortOrder.Asc)]
+    [InlineData(SortOrder.Desc)]
+    public async Task SortPeople_EqualValues_KeepsOriginalOrder(SortOrder order)
+    {
+        PersonResponse first = await AddValidPerson("John");
+        PersonResponse second = await AddValidPerson("John");
+
+        List<PersonResponse> response = await _peopleService.SortPeople([second, first], PersonField.Name, order);
+
+        List<PersonResponse> expected = [second, first];
+        Assert.Equal(expected, response);
+    }
+
+    [Fact]
+    public async Task SortPeople_ValidRequest_DoesNotModifyOriginalList()
+    {
+        List<PersonResponse> people = await AddPeopleToSort();
+        List<PersonResponse> original = [.. people];
+
+        List<PersonResponse> response = await _peopleService.SortPeople(people, PersonField.Name, SortOrder.Asc);
+
+        Assert.NotSame(people, response);
+        Assert.Equal(original, people);
+    }
+
+    [Fact]
+    public async Task SortPeople_EmptyList_ReturnsEmptyList()
+    {
+        await AddValidPerson("John");
+
+        List<PersonResponse> response = await _peopleService.SortPeople([], PersonField.Name, SortOrder.Asc);
+
+        Assert.Empty(response);
+    }
+
+    [Theory]
+    [InlineData((PersonField)99, SortOrder.Asc)]
+    [InlineData(PersonField.Name, (SortOrder)99)]
+    public async Task SortPeople_UndefinedArgument_ReturnsEmptyList(PersonField field, SortOrder order)
+    {
+        List<PersonResponse> people = await AddPeopleToSort();
+
+        List<PersonResponse> response = await _peopleService.SortPeople(people, field, order);
+
+        Assert.Empty(response);
+    }
+
+    [Fact]
+    public async Task SortPeople_NullList_ThrowsArgumentNullException()
+    {
+        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
+        {
+            await _peopleService.SortPeople(null!, PersonField.Name, SortOrder.Asc);
+        });
     }
     #endregion
 
@@ -369,14 +582,84 @@ public class PeopleServiceTests
     }
     #endregion
 
-    private async Task<PersonResponse> AddValidPerson(string name)
-    {
-        PersonAddRequest request = new() { Name = name };
+    private Task<PersonResponse> AddValidPerson(string name) =>
+        AddValidPerson(new PersonAddRequest { Name = name });
 
+    private async Task<PersonResponse> AddValidPerson(PersonAddRequest request)
+    {
         PersonResponse? response = await _peopleService.AddPerson(request);
         Assert.NotNull(response);
 
         return response;
+    }
+
+    private async Task<(PersonResponse Anna, PersonResponse John)> AddAnnaAndJohn()
+    {
+        CountryResponse poland = await AddValidCountry("Poland");
+        CountryResponse usa = await AddValidCountry("USA");
+
+        PersonResponse anna = await AddValidPerson(CreateFullRequest(poland.Id));
+        PersonResponse john = await AddValidPerson(new PersonAddRequest
+        {
+            Name = "John",
+            Surname = "Smith",
+            Gender = Gender.Male,
+            BirthDate = new DateOnly(1985, 11, 3),
+            EmailAddress = "john@test.org",
+            PhoneNumber = "+1 987 654 321",
+            HomeAddress = "2 Oak Avenue",
+            CountryId = usa.Id,
+            Note = "Colleague"
+        });
+
+        return (anna, john);
+    }
+
+    private async Task<List<PersonResponse>> AddPeopleToSort()
+    {
+        CountryResponse spain = await AddValidCountry("Spain");
+        CountryResponse canada = await AddValidCountry("Canada");
+        CountryResponse poland = await AddValidCountry("Poland");
+
+        return
+        [
+            await AddValidPerson(new PersonAddRequest
+            {
+                Name = "Anna",
+                Surname = "Young",
+                Gender = Gender.Male,
+                BirthDate = new DateOnly(1995, 3, 10),
+                EmailAddress = "c@example.com",
+                PhoneNumber = "222",
+                HomeAddress = "B Street",
+                CountryId = spain.Id,
+                Note = "gamma"
+            }),
+            await AddValidPerson(new PersonAddRequest
+            {
+                Name = "Carl",
+                Surname = "miller",
+                Gender = Gender.Female,
+                BirthDate = new DateOnly(1988, 12, 24),
+                EmailAddress = "B@example.com",
+                PhoneNumber = "111",
+                HomeAddress = "A Street",
+                CountryId = poland.Id,
+                Note = "Beta"
+            }),
+            await AddValidPerson(new PersonAddRequest
+            {
+                Name = "Bob",
+                Surname = "Adams",
+                Gender = Gender.NonBinary,
+                BirthDate = new DateOnly(2001, 7, 1),
+                EmailAddress = "a@example.com",
+                PhoneNumber = "333",
+                HomeAddress = "C Street",
+                CountryId = canada.Id,
+                Note = "alpha"
+            })
+        ];
     }
 
     private async Task<CountryResponse> AddValidCountry(string name)

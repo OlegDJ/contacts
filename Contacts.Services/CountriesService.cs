@@ -1,8 +1,8 @@
-﻿using Contacts.ServiceContracts;
+﻿using Contacts.Services.Extensions;
+using Contacts.ServiceContracts;
 using Contacts.Entities;
 using Contacts.Dtos.Countries;
 using Contacts.Dtos.Validation;
-using Contacts.Services.Extensions;
 
 namespace Contacts.Services;
 

@@ -1,14 +1,17 @@
-﻿using Contacts.ServiceContracts;
+﻿using Contacts.Services.Extensions;
+using Contacts.ServiceContracts;
 using Contacts.Entities;
 using Contacts.Dtos.People;
+using Contacts.Dtos.Countries;
 using Contacts.Dtos.Enums;
 using Contacts.Dtos.Validation;
-using Contacts.Services.Extensions;
 
 namespace Contacts.Services;
 
 public class PeopleService(ICountriesService countriesService) : IPeopleService
 {
+    private const string DATE_FORMAT = "yyyy.MM.dd";
+
     private readonly List<Person> _people = [];
 
     private readonly ICountriesService _countriesService = countriesService;
@@ -24,7 +27,33 @@ public class PeopleService(ICountriesService countriesService) : IPeopleService
         string filterTerm
     )
     {
-        throw new NotImplementedException();
+        if (string.IsNullOrEmpty(filterTerm)) return [];
+
+        List<PersonResponse> people = await GetAllPeople();
+        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+
+        bool matches(string? field) =>
+            field?.Contains(filterTerm, StringComparison.OrdinalIgnoreCase) == true;
+        return filterField switch
+        {
+            PersonField.Name => [.. people.Where(p => matches(p.Name))],
+            PersonField.Surname => [.. people.Where(p => matches(p.Surname))],
+            PersonField.Gender => [.. people.Where(p =>
+                p.Gender?.ToString()
+                    .StartsWith(filterTerm, StringComparison.OrdinalIgnoreCase) == true
+            )],
+            PersonField.BirthDate => [.. people.Where(p =>
+                matches(p.BirthDate?.ToString(DATE_FORMAT))
+            )],
+            PersonField.EmailAddress => [.. people.Where(p => matches(p.EmailAddress))],
+            PersonField.PhoneNumber => [.. people.Where(p => matches(p.PhoneNumber))],
+            PersonField.HomeAddress => [.. people.Where(p => matches(p.HomeAddress))],
+            PersonField.Country => [.. people.Where(p =>
+                matches(countries.FirstOrDefault(c => c.Id == p.CountryId)?.Name)
+            )],
+            PersonField.Note => [.. people.Where(p => matches(p.Note))],
+            _ => []
+        };
     }
 
     public async Task<List<PersonResponse>> SortPeople(
@@ -33,7 +62,35 @@ public class PeopleService(ICountriesService countriesService) : IPeopleService
         SortOrder sortOrder
     )
     {
-        throw new NotImplementedException();
+        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+
+        List<PersonResponse> sorted(Func<PersonResponse, string?> keySelector) => sortOrder switch
+        {
+            SortOrder.Asc => [.. people.OrderBy(
+                keySelector,
+                StringComparer.OrdinalIgnoreCase
+            )],
+            SortOrder.Desc => [.. people.OrderByDescending(
+                keySelector,
+                StringComparer.OrdinalIgnoreCase
+            )],
+            _ => []
+        };
+        return sortField switch
+        {
+            PersonField.Name => sorted(p => p.Name),
+            PersonField.Surname => sorted(p => p.Surname),
+            PersonField.Gender => sorted(p => p.Gender.ToString()),
+            PersonField.BirthDate => sorted(p => p.BirthDate?.ToString(DATE_FORMAT)),
+            PersonField.EmailAddress => sorted(p => p.EmailAddress),
+            PersonField.PhoneNumber => sorted(p => p.PhoneNumber),
+            PersonField.HomeAddress => sorted(p => p.HomeAddress),
+            PersonField.Country => sorted(p =>
+                countries.FirstOrDefault(c => c.Id == p.CountryId)?.Name
+            ),
+            PersonField.Note => sorted(p => p.Note),
+            _ => []
+        };
     }
 
     public async Task<PersonResponse?> AddPerson(PersonAddRequest request)
