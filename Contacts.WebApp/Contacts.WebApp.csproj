@@ -7,10 +7,6 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<Folder Include="ViewModels\Home\" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<ProjectReference Include="..\Contacts.Dtos\Contacts.Dtos.csproj" />
 		<ProjectReference Include="..\Contacts.ServiceContracts\Contacts.ServiceContracts.csproj" />
 		<ProjectReference Include="..\Contacts.Services\Contacts.Services.csproj" />

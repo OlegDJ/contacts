@@ -1,6 +1,12 @@
+using Contacts.Services;
+using Contacts.ServiceContracts;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddSingleton<ICountriesService, CountriesService>();
+builder.Services.AddSingleton<IPeopleService, PeopleService>();
 
 var app = builder.Build();
 
