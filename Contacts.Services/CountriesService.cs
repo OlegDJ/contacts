@@ -1,4 +1,5 @@
 ﻿using Contacts.Services.Extensions;
+using Contacts.Services.Parsing;
 using Contacts.ServiceContracts;
 using Contacts.Entities;
 using Contacts.Dtos.Countries;
@@ -8,7 +9,9 @@ namespace Contacts.Services;
 
 public class CountriesService : ICountriesService
 {
-    private readonly List<Country> _countries = [];
+    private const string MOCK_DATA_FILE_PATH = "./MockData/countries.json";
+
+    private readonly List<Country> _countries = JsonParser.FileToList<Country>(MOCK_DATA_FILE_PATH);
 
     public async Task<CountryResponse?> GetCountryById(Guid id) =>
         _countries.FirstOrDefault(c => c.Id == id)?.ToCountryResponse();

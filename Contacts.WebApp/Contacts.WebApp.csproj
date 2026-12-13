@@ -1,21 +1,28 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <Folder Include="ViewModels\Home\" />
-    <Folder Include="wwwroot\" />
-    <Folder Include="wwwroot\" />
-  </ItemGroup>
+	<ItemGroup>
+		<Folder Include="ViewModels\Home\" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Contacts.Dtos\Contacts.Dtos.csproj" />
-    <ProjectReference Include="..\Contacts.ServiceContracts\Contacts.ServiceContracts.csproj" />
-    <ProjectReference Include="..\Contacts.Services\Contacts.Services.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\Contacts.Dtos\Contacts.Dtos.csproj" />
+		<ProjectReference Include="..\Contacts.ServiceContracts\Contacts.ServiceContracts.csproj" />
+		<ProjectReference Include="..\Contacts.Services\Contacts.Services.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="MockData\*.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Content Remove="MockData\countries.json" />
+	  <Content Remove="MockData\people.json" />
+	</ItemGroup>
 
 </Project>

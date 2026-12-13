@@ -1,0 +1,42 @@
+[
+  {
+    "Id": "9e0ebaaa-e5b1-4438-84b2-267d6da83c27",
+    "Name": "USA",
+    "PhoneCode": "+1"
+  },
+  {
+    "Id": "8e67b72c-52d0-4716-91a3-b44a2b26fbd1",
+    "Name": "Ireland",
+    "PhoneCode": "+353"
+  },
+  {
+    "Id": "e561888a-3784-45a7-a241-0e5608f968ed",
+    "Name": "Poland",
+    "PhoneCode": "+48"
+  },
+  {
+    "Id": "8733ac5e-3bdc-46d2-88a3-cbac4246b225",
+    "Name": "Germany",
+    "PhoneCode": "+49"
+  },
+  {
+    "Id": "abbf7321-380d-4a90-adf6-7610f70001dc",
+    "Name": "Ukraine",
+    "PhoneCode": "+380"
+  },
+  {
+    "Id": "4ee23b35-1855-454d-a648-80161104238b",
+    "Name": "Finland",
+    "PhoneCode": null
+  },
+  {
+    "Id": "4ce62581-96ad-4ce1-82b6-d3e9132736e8",
+    "Name": "Japan",
+    "PhoneCode": "+81"
+  },
+  {
+    "Id": "b17ea044-be46-4cba-bb03-d50219768bec",
+    "Name": "India",
+    "PhoneCode": "+91"
+  }
+]

@@ -1,4 +1,5 @@
 ﻿using Contacts.Services.Extensions;
+using Contacts.Services.Parsing;
 using Contacts.ServiceContracts;
 using Contacts.Entities;
 using Contacts.Dtos.People;
@@ -10,9 +11,9 @@ namespace Contacts.Services;
 
 public class PeopleService(ICountriesService countriesService) : IPeopleService
 {
-    private const string DATE_FORMAT = "yyyy.MM.dd";
+    private const string MOCK_DATA_FILE_PATH = "./MockData/people.json";
 
-    private readonly List<Person> _people = [];
+    private readonly List<Person> _people = JsonParser.FileToList<Person>(MOCK_DATA_FILE_PATH);
 
     private readonly ICountriesService _countriesService = countriesService;
 
@@ -43,7 +44,7 @@ public class PeopleService(ICountriesService countriesService) : IPeopleService
                     .StartsWith(filterTerm, StringComparison.OrdinalIgnoreCase) == true
             )],
             PersonField.BirthDate => [.. people.Where(p =>
-                matches(p.BirthDate?.ToString(DATE_FORMAT))
+                matches(p.BirthDate?.ToString())
             )],
             PersonField.EmailAddress => [.. people.Where(p => matches(p.EmailAddress))],
             PersonField.PhoneNumber => [.. people.Where(p => matches(p.PhoneNumber))],
@@ -81,7 +82,7 @@ public class PeopleService(ICountriesService countriesService) : IPeopleService
             PersonField.Name => sorted(p => p.Name),
             PersonField.Surname => sorted(p => p.Surname),
             PersonField.Gender => sorted(p => p.Gender.ToString()),
-            PersonField.BirthDate => sorted(p => p.BirthDate?.ToString(DATE_FORMAT)),
+            PersonField.BirthDate => sorted(p => p.BirthDate?.ToString()),
             PersonField.EmailAddress => sorted(p => p.EmailAddress),
             PersonField.PhoneNumber => sorted(p => p.PhoneNumber),
             PersonField.HomeAddress => sorted(p => p.HomeAddress),
