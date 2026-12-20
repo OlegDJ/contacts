@@ -119,7 +119,7 @@ public class PeopleServiceTests
     [InlineData(PersonField.Name, "nn")]
     [InlineData(PersonField.Surname, "WALSK")]
     [InlineData(PersonField.Gender, "fem")]
-    [InlineData(PersonField.BirthDate, "05.20")]
+    [InlineData(PersonField.BirthDate, "1990-05")]
     [InlineData(PersonField.EmailAddress, "ANNA@")]
     [InlineData(PersonField.PhoneNumber, "123 456")]
     [InlineData(PersonField.HomeAddress, "main")]
@@ -158,7 +158,7 @@ public class PeopleServiceTests
     [Theory]
     [InlineData(PersonField.Name, "Peter")]
     [InlineData(PersonField.Gender, "ale")]
-    [InlineData(PersonField.BirthDate, "1990-05-20")]
+    [InlineData(PersonField.BirthDate, "20.05.1990")]
     [InlineData((PersonField)99, "Anna")]
     public async Task GetFilteredPeople_NoMatch_ReturnsEmptyList(PersonField field, string term)
     {

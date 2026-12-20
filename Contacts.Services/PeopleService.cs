@@ -47,7 +47,7 @@ public class PeopleService(
                 .ToString()
                 .StartsWith(filterTerm, StringComparison.OrdinalIgnoreCase) == true)],
             PersonField.BirthDate => [.. people.Where(p =>
-                matches(p.BirthDate?.ToString())
+                matches(p.BirthDate?.ToString("yyyy-MM-dd"))
             )],
             PersonField.EmailAddress => [.. people.Where(p => matches(p.EmailAddress))],
             PersonField.PhoneNumber => [.. people.Where(p => matches(p.PhoneNumber))],
@@ -68,7 +68,7 @@ public class PeopleService(
     {
         List<CountryResponse> countries = await _countriesService.GetAllCountries();
 
-        List<PersonResponse> sorted(Func<PersonResponse, object?> keySelector) => sortOrder switch
+        List<PersonResponse> sorted(Func<PersonResponse, string?> keySelector) => sortOrder switch
         {
             SortOrder.Asc => [.. people
                 .OrderBy(p => string.IsNullOrWhiteSpace(keySelector(p)))
@@ -83,7 +83,7 @@ public class PeopleService(
             PersonField.Name => sorted(p => p.Name),
             PersonField.Surname => sorted(p => p.Surname),
             PersonField.Gender => sorted(p => p.Gender.ToString()),
-            PersonField.BirthDate => sorted(p => p.BirthDate?.ToString()),
+            PersonField.BirthDate => sorted(p => p.BirthDate?.ToString("yyyy-MM-dd")),
             PersonField.EmailAddress => sorted(p => p.EmailAddress),
             PersonField.PhoneNumber => sorted(p => p.PhoneNumber),
             PersonField.HomeAddress => sorted(p => p.HomeAddress),
