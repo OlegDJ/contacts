@@ -1,0 +1,36 @@
+﻿@model IndexViewModel
+
+@{
+    PersonField field = (PersonField)ViewData["HeaderField"]!;
+    string displayField = Model.DisplayPersonFields[field];
+
+    bool isSelected = field == Model.CurSortField;
+
+    string displayCurSortOrder = isSelected && Model.CurSortOrder == SortOrder.Asc ?
+        "Asc." : "Desc.";
+
+    SortOrder otherSortOrder = isSelected && Model.CurSortOrder == SortOrder.Asc ?
+        SortOrder.Desc : SortOrder.Asc;
+    string displayOtherSortOrder = otherSortOrder == SortOrder.Asc ? "Asc." : "Desc.";
+
+    string displaySortOrderText = isSelected ?
+        $"({displayCurSortOrder} to {displayOtherSortOrder})" : $"({displayOtherSortOrder})";
+
+    Dictionary<string, string?> routeData = new()
+    {
+        { "filterField", Model.CurFilterField.ToString() },
+        { "filterTerm", Model.CurFilterTerm },
+        { "sortField", field.ToString() },
+        { "sortOrder", otherSortOrder.ToString() }
+    };
+}
+<th>
+    <p>
+        @displayField
+        <a asp-controller="Home"
+            asp-action="Index"
+            asp-all-route-data="routeData">
+            @displaySortOrderText
+        </a>
+    </p>
+</th>

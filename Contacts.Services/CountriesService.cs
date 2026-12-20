@@ -7,11 +7,12 @@ using Contacts.Dtos.Validation;
 
 namespace Contacts.Services;
 
-public class CountriesService : ICountriesService
+public class CountriesService(bool loadMockData = true) : ICountriesService
 {
     private const string MOCK_DATA_FILE_PATH = "./MockData/countries.json";
 
-    private readonly List<Country> _countries = JsonParser.FileToList<Country>(MOCK_DATA_FILE_PATH);
+    private readonly List<Country> _countries = loadMockData ?
+        JsonParser.FileToList<Country>(MOCK_DATA_FILE_PATH) : [];
 
     public async Task<CountryResponse?> GetCountryById(Guid id) =>
         _countries.FirstOrDefault(c => c.Id == id)?.ToCountryResponse();

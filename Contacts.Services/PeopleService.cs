@@ -9,11 +9,15 @@ using Contacts.Dtos.Validation;
 
 namespace Contacts.Services;
 
-public class PeopleService(ICountriesService countriesService) : IPeopleService
+public class PeopleService(
+    ICountriesService countriesService,
+    bool loadMockData = true
+) : IPeopleService
 {
     private const string MOCK_DATA_FILE_PATH = "./MockData/people.json";
 
-    private readonly List<Person> _people = JsonParser.FileToList<Person>(MOCK_DATA_FILE_PATH);
+    private readonly List<Person> _people = loadMockData ?
+        JsonParser.FileToList<Person>(MOCK_DATA_FILE_PATH) : [];
 
     private readonly ICountriesService _countriesService = countriesService;
 
@@ -39,10 +43,9 @@ public class PeopleService(ICountriesService countriesService) : IPeopleService
         {
             PersonField.Name => [.. people.Where(p => matches(p.Name))],
             PersonField.Surname => [.. people.Where(p => matches(p.Surname))],
-            PersonField.Gender => [.. people.Where(p =>
-                p.Gender?.ToString()
-                    .StartsWith(filterTerm, StringComparison.OrdinalIgnoreCase) == true
-            )],
+            PersonField.Gender => [.. people.Where(p => p.Gender?
+                .ToString()
+                .StartsWith(filterTerm, StringComparison.OrdinalIgnoreCase) == true)],
             PersonField.BirthDate => [.. people.Where(p =>
                 matches(p.BirthDate?.ToString())
             )],
@@ -65,16 +68,14 @@ public class PeopleService(ICountriesService countriesService) : IPeopleService
     {
         List<CountryResponse> countries = await _countriesService.GetAllCountries();
 
-        List<PersonResponse> sorted(Func<PersonResponse, string?> keySelector) => sortOrder switch
+        List<PersonResponse> sorted(Func<PersonResponse, object?> keySelector) => sortOrder switch
         {
-            SortOrder.Asc => [.. people.OrderBy(
-                keySelector,
-                StringComparer.OrdinalIgnoreCase
-            )],
-            SortOrder.Desc => [.. people.OrderByDescending(
-                keySelector,
-                StringComparer.OrdinalIgnoreCase
-            )],
+            SortOrder.Asc => [.. people
+                .OrderBy(p => string.IsNullOrWhiteSpace(keySelector(p)))
+                .ThenBy(keySelector, StringComparer.OrdinalIgnoreCase)],
+            SortOrder.Desc => [.. people
+                .OrderBy(p => string.IsNullOrWhiteSpace(keySelector(p)))
+                .ThenByDescending(keySelector, StringComparer.OrdinalIgnoreCase)],
             _ => []
         };
         return sortField switch

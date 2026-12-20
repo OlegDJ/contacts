@@ -1,5 +1,107 @@
-﻿@{
+﻿@model IndexViewModel
+
+@{
     ViewBag.Title = "Home";
 }
 
-<h2>Nothing here yet!</h2>
+<a asp-controller="Home" asp-action="AddPerson">Add Person</a>
+
+<form asp-controller="Home" asp-action="Index" method="get">
+    <label for="filter-field">Filter By</label>
+    <select id="filter-field" name="filterField">
+        @if (Model.DisplayPersonFields != null)
+        {
+            foreach (var field in Model.DisplayPersonFields)
+            {
+                if (field.Key == Model.CurFilterField)
+                {
+                    <option value="@field.Key" selected="selected">@field.Value</option>
+                }
+                else { <option value="@field.Key">@field.Value</option> }
+            }
+        }
+    </select>
+
+    <input id="filter-term"
+        name="filterTerm"
+        type="search"
+        placeholder="John Doe, gmail.com, 22..."
+        value="@Model.CurFilterTerm" />
+
+    <input type="hidden" name="sortField" value="@Model.CurSortField" />
+    <input type="hidden" name="sortOrder" value="@Model.CurSortOrder" />
+
+    <button type="submit">Filter</button>
+    
+    @{
+        Dictionary<string, string> routeData = new()
+        {
+            { "sortField", Model.CurSortField.ToString() },
+            { "sortOrder", Model.CurSortOrder.ToString() }
+        };
+    }
+    <a asp-controller="Home" asp-action="Index" asp-all-route-data="routeData">Clear</a>
+</form>
+
+@{
+    if (Model.DisplayPeople.Count > 0)
+    {
+        <table>
+            <thead>
+                <tr>
+                    @foreach(var field in Model.DisplayPersonFields)
+                    {
+                        @await Html.PartialAsync(
+                            "_IndexTableSortingHeader",
+                            Model,
+                            new ViewDataDictionary(ViewData) { { "HeaderField", field.Key } }
+                        )
+                    }
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (PersonResponse response in Model.DisplayPeople)
+                {
+                    <tr>
+                        <td>@response.Name</td>
+                        <td>@response.Surname</td>
+                        <td>
+                            @if (response.Gender != null)
+                            {
+                                @Model.DisplayGenders[response.Gender.Value]
+                            }
+                        </td>
+                        <td>@response.BirthDate?.ToString()</td>
+                        <td>@response.EmailAddress</td>
+                        <td>@response.PhoneNumber</td>
+                        <td>@response.HomeAddress</td>
+                        <td>
+                            @if (response.CountryId != null && Model.Countries != null)
+                            {
+                                <p>
+                                    @Model.Countries.FirstOrDefault(c =>
+                                        c.Id == response.CountryId)?.Name
+                                </p>
+                            }
+                        </td>
+                        <td>@response.Note</td>
+                        <td>
+                            <a asp-controller="Home"
+                                asp-action="EditPerson"
+                                asp-route-id="@response.Id">
+                                Edit
+                            </a>
+                            <a asp-controller="Home"
+                                asp-action="DeletePerson"
+                                asp-route-id="@response.Id">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else { <h2>Nope. Nothing. Nada.</h2> }
+}

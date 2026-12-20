@@ -1,12 +1,16 @@
 ﻿using Contacts.Dtos.People;
-using Contacts.Dtos.Countries;
 using Contacts.Dtos.Enums;
 
 namespace Contacts.WebApp.ViewModels.Home;
 
-public record IndexViewModel
+public record IndexViewModel : HomeViewModel
 {
-    public Dictionary<PersonField, string> DisplayPersonFields { get; init; } = new()
+    /// <summary>
+    /// List of filtered and sorted people, ready to be displayed.
+    /// </summary>
+    public List<PersonResponse> DisplayPeople { get; init; } = [];
+
+    public Dictionary<PersonField, string> DisplayPersonFields { get; } = new()
     {
         { PersonField.Name, "Name" },
         { PersonField.Surname, "Surname" },
@@ -19,24 +23,9 @@ public record IndexViewModel
         { PersonField.Note, "Note" }
     };
 
-    public PersonField CurFilterField { get; init; } = PersonField.Name;
+    public PersonField CurFilterField { get; init; }
     public string? CurFilterTerm { get; init; }
 
-    public PersonField CurSortField { get; init; } = PersonField.Name;
-    public SortOrder CurSortOrder { get; init; } = SortOrder.Asc;
-
-    /// <summary>
-    /// List of filtered and sorted people, ready to be displayed.
-    /// </summary>
-    public List<PersonResponse>? DisplayPeople { get; init; }
-
-    public Dictionary<Gender, string> DisplayGenders { get; init; } = new()
-    {
-        { Gender.Male, "Male" },
-        { Gender.Female, "Female" },
-        { Gender.NonBinary, "Non-Binary" },
-        { Gender.Other, "Other" }
-    };
-
-    public List<CountryResponse>? Countries { get; init; }
+    public PersonField CurSortField { get; init; }
+    public SortOrder CurSortOrder { get; init; }
 }

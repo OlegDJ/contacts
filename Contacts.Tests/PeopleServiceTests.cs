@@ -14,8 +14,8 @@ public class PeopleServiceTests
 
     public PeopleServiceTests()
     {
-        _countriesService = new CountriesService();
-        _peopleService = new PeopleService(_countriesService);
+        _countriesService = new CountriesService(false);
+        _peopleService = new PeopleService(_countriesService, false);
     }
 
     public static TheoryData<PersonAddRequest> InvalidRequests =>
@@ -244,15 +244,15 @@ public class PeopleServiceTests
     [InlineData(PersonField.HomeAddress)]
     [InlineData(PersonField.Country)]
     [InlineData(PersonField.Note)]
-    public async Task SortPeople_MissingFieldValue_IsFirstAscendingAndLastDescending(PersonField field)
+    public async Task SortPeople_MissingFieldValue_IsAlwaysLast(PersonField field)
     {
-        (PersonResponse anna, _) = await AddAnnaAndJohn();
+        (PersonResponse anna, PersonResponse john) = await AddAnnaAndJohn();
         PersonResponse peter = await AddValidPerson("Peter");
 
-        List<PersonResponse> ascending = await _peopleService.SortPeople([anna, peter], field, SortOrder.Asc);
-        List<PersonResponse> descending = await _peopleService.SortPeople([peter, anna], field, SortOrder.Desc);
+        List<PersonResponse> ascending = await _peopleService.SortPeople([peter, anna, john], field, SortOrder.Asc);
+        List<PersonResponse> descending = await _peopleService.SortPeople([peter, anna, john], field, SortOrder.Desc);
 
-        Assert.Equal(peter, ascending[0]);
+        Assert.Equal(peter, ascending[^1]);
         Assert.Equal(peter, descending[^1]);
     }
 
