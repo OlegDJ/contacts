@@ -1,0 +1,80 @@
+﻿@model EditPersonViewModel
+
+@{
+    ViewBag.Title = "Edit Person";
+}
+
+<h2>Edit Person</h2>
+
+<form asp-controller="Home" asp-action="EditPerson" method="post">
+    <input asp-for="Request.Id" value="@Model.Request.Id" hidden />
+    
+    <label asp-for="Request.Name">Name</label>
+    <input asp-for="Request.Name" type="text" />
+
+    <label asp-for="Request.Surname">Surname</label>
+    <input asp-for="Request.Surname" type="text" />
+
+    <fieldset>
+        <legend>Gender</legend>
+
+        <input asp-for="Request.Gender"
+               id="gender-none"
+               type="radio"
+               value="" />
+        <label for="gender-none">None</label>
+
+        @foreach (var gender in Model.DisplayGenders)
+        {
+            if (gender.Key == Model.Request.Gender)
+            {
+                <input asp-for="Request.Gender"
+                        id="gender-@(gender.Key)"
+                        type="radio"
+                        value="@gender.Key"
+                        checked />
+            }
+            else
+            {
+                <input asp-for="Request.Gender"
+                        id="gender-@(gender.Key)"
+                        type="radio"
+                        value="@gender.Key" />
+            }
+            <label for="gender-@(gender.Key)">@gender.Value</label>
+        }
+    </fieldset>
+
+    <label asp-for="Request.BirthDate">Date of Birth</label>
+    <input asp-for="Request.BirthDate" type="date" />
+
+    <label asp-for="Request.EmailAddress">Email Address</label>
+    <input asp-for="Request.EmailAddress" type="email" />
+
+    <label asp-for="Request.PhoneNumber">Phone Number</label>
+    <input asp-for="Request.PhoneNumber" type="tel" />
+
+    <label asp-for="Request.HomeAddress">Home Address</label>
+    <input asp-for="Request.HomeAddress" type="text" />
+
+    <label asp-for="Request.CountryId">Country</label>
+    <select asp-for="Request.CountryId">
+        <option value="">None</option>
+        @if (Model.Countries.Count > 0)
+        {
+            foreach (CountryResponse country in Model.Countries)
+            {
+                if (country.Id == Model.Request.CountryId)
+                {
+                    <option value="@country.Id" selected>@country.Name</option>
+                }
+                else { <option value="@country.Id">@country.Name</option> }
+            }
+        }
+    </select>
+
+    <label asp-for="Request.Note">Note</label>
+    <input asp-for="Request.Note" type="text" />
+
+    <button type="submit">Edit Person</button>
+</form>

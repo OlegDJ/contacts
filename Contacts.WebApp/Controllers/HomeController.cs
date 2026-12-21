@@ -68,4 +68,51 @@ public class HomeController(
 
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpGet("edit-person")]
+    public async Task<IActionResult> EditPerson(Guid id)
+    {
+        PersonResponse? response = await _peopleService.GetPersonById(id);
+        if (response == null)
+            return BadRequest("Cancelled.\nNo entry with given ID.");
+
+        PersonEditRequest request = new()
+        {
+            Id = response.Id,
+            Name = response.Name,
+            Surname = response.Surname,
+            Gender = response.Gender,
+            BirthDate = response.BirthDate,
+            EmailAddress = response.EmailAddress,
+            PhoneNumber = response.PhoneNumber,
+            HomeAddress = response.HomeAddress,
+            CountryId = response.CountryId,
+            Note = response.Note
+        };
+
+        EditPersonViewModel viewModel = new()
+        {
+            Request = request,
+            Countries = await _countriesService.GetAllCountries()
+        };
+        return View(viewModel);
+    }
+
+    [HttpPost("edit-person")]
+    public async Task<IActionResult> EditPerson([FromForm] PersonEditRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            var errorMessages = ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage);
+            return BadRequest("Cancelled.\n" + string.Join('\n', errorMessages));
+        }
+
+        PersonResponse? response = await _peopleService.EditPerson(request);
+        if (response == null)
+            return BadRequest("Failed.\nServer responded with null.");
+
+        return RedirectToAction(nameof(Index));
+    }
 }

@@ -22,16 +22,13 @@
             value="" checked />
         <label for="gender-none">None</label>
 
-        @if (Model.DisplayGenders != null)
+        @foreach (var gender in Model.DisplayGenders)
         {
-            foreach (var gender in Model.DisplayGenders)
-            {
-                <input asp-for="Request.Gender"
-                    id="gender-@(gender.Key)"
-                    type="radio"
-                    value="@gender.Key" />
-                <label for="gender-@(gender.Key)">@gender.Value</label>
-            }
+            <input asp-for="Request.Gender"
+                id="gender-@(gender.Key)"
+                type="radio"
+                value="@gender.Key" />
+            <label for="gender-@(gender.Key)">@gender.Value</label>
         }
     </fieldset>
 
@@ -50,7 +47,7 @@
     <label asp-for="Request.CountryId">Country</label>
     <select asp-for="Request.CountryId">
         <option value="" selected>None</option>
-        @if (Model.Countries != null)
+        @if (Model.Countries.Count > 0)
         {
             foreach (CountryResponse country in Model.Countries)
             {
