@@ -9,5 +9,6 @@ public abstract record CountryRequest
     public required string Name { get; init; }
 
     [StringLength(5)]
+    [RegularExpression(@"^\+[1-9][0-9]{0,3}\z")]
     public string? PhoneCode { get; init; }
 }

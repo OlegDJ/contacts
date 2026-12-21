@@ -25,7 +25,7 @@ public class CountriesService(bool loadMockData = true) : ICountriesService
         ValidationHelper.ValidateModel(request);
 
         if (_countries.Any(c =>
-            c.Name.Equals(request.Name, StringComparison.OrdinalIgnoreCase)
+            c.Name.Trim().Equals(request.Name.Trim(), StringComparison.OrdinalIgnoreCase)
         ))
             return null;
 
@@ -43,7 +43,7 @@ public class CountriesService(bool loadMockData = true) : ICountriesService
 
         if (_countries.Any(c =>
             c.Id != request.Id &&
-            c.Name.Equals(request.Name, StringComparison.OrdinalIgnoreCase)
+            c.Name.Trim().Equals(request.Name.Trim(), StringComparison.OrdinalIgnoreCase)
         ))
             return null;
 

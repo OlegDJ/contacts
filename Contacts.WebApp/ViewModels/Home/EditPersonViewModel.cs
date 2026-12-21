@@ -1,8 +1,9 @@
 ﻿using Contacts.Dtos.People;
+using Contacts.Dtos.Countries;
 
 namespace Contacts.WebApp.ViewModels.Home;
 
-public record EditPersonViewModel : HomeViewModel
-{
-    public required PersonEditRequest Request { get; init; }
-}
+public record EditPersonViewModel(
+    PersonEditRequest Request,
+    List<CountryResponse> Countries
+);

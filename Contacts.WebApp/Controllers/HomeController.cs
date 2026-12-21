@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Contacts.ServiceContracts;
 using Contacts.Dtos.People;
+using Contacts.Dtos.Countries;
 using Contacts.Dtos.Enums;
 using Contacts.WebApp.ViewModels.Home;
 
@@ -17,7 +18,7 @@ public class HomeController(
 
     public async Task<IActionResult> Index(
         PersonField filterField = PersonField.Name,
-        string filterTerm = "",
+        string? filterTerm = "",
         PersonField sortField = PersonField.Name,
         SortOrder sortOrder = SortOrder.Asc
     )
@@ -27,28 +28,29 @@ public class HomeController(
             people = await _peopleService.GetFilteredPeople(filterField, filterTerm);
         else
             people = await _peopleService.GetAllPeople();
+        people = await _peopleService.SortPeople(people, sortField, sortOrder);
 
-        IndexViewModel viewModel = new()
-        {
-            DisplayPeople = await _peopleService.SortPeople(people, sortField, sortOrder),
-            CurFilterField = filterField,
-            CurFilterTerm = filterTerm,
-            CurSortField = sortField,
-            CurSortOrder = sortOrder,
-            Countries = await _countriesService.GetAllCountries()
-        };
+        List<CountryResponse> countries = await _countriesService.GetAllCountries();
 
+        IndexViewModel viewModel = new(
+            people,
+            countries,
+            filterField,
+            filterTerm,
+            sortField,
+            sortOrder
+        );
         return View(viewModel);
     }
 
     [HttpGet("add-person")]
     public async Task<IActionResult> AddPerson()
     {
-        AddPersonViewModel viewModel = new()
-        {
-            Request = new() { Name = string.Empty },
-            Countries = await _countriesService.GetAllCountries()
-        };
+        PersonAddRequest request = new() { Name = string.Empty };
+
+        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+
+        AddPersonViewModel viewModel = new(request, countries);
         return View(viewModel);
     }
 
@@ -91,11 +93,9 @@ public class HomeController(
             Note = response.Note
         };
 
-        EditPersonViewModel viewModel = new()
-        {
-            Request = request,
-            Countries = await _countriesService.GetAllCountries()
-        };
+        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+
+        EditPersonViewModel viewModel = new(request, countries);
         return View(viewModel);
     }
 
@@ -113,6 +113,32 @@ public class HomeController(
         PersonResponse? response = await _peopleService.EditPerson(request);
         if (response == null)
             return BadRequest("Failed.\nServer responded with null.");
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet("delete-person")]
+    public async Task<IActionResult> DeletePerson(Guid id)
+    {
+        PersonResponse? response = await _peopleService.GetPersonById(id);
+        if (response == null)
+            return BadRequest("Cancelled.\nNo entry with given ID.");
+
+        CountryResponse? country = null;
+        if (response.CountryId != null)
+            country = await _countriesService.GetCountryById(response.CountryId.Value);
+
+        DeletePersonViewModel viewModel = new(response, country);
+        return View(viewModel);
+    }
+
+    [HttpPost("delete-person")]
+    public async Task<IActionResult> DeletePerson([FromForm] PersonResponse person)
+    {
+        bool isDeleted = await _peopleService.DeletePerson(person.Id);
+
+        if (!isDeleted)
+            return BadRequest("Failed.\nCould not delete entry.");
 
         return RedirectToAction(nameof(Index));
     }

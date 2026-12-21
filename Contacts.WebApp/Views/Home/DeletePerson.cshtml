@@ -1,0 +1,90 @@
+﻿@model DeletePersonViewModel
+
+@{
+    ViewBag.Title = "Delete Person";
+}
+
+<h2>Delete Person</h2>
+
+<form asp-controller="Home" asp-action="DeletePerson" method="post">
+    <input asp-for="Person.Id" value="@Model.Person.Id" hidden />
+    
+    <label asp-for="Person.Name">Name</label>
+    <input asp-for="Person.Name" type="text" disabled />
+
+    <label asp-for="Person.Surname">Surname</label>
+    <input asp-for="Person.Surname" type="text" disabled />
+
+    <fieldset>
+        <legend>Gender</legend>
+
+        @if (Model.Person.Gender == null)
+        {
+            <input asp-for="Person.Gender"
+                   id="gender-none"
+                   type="radio"
+                   value=""
+                   checked
+                   disabled />
+        }
+        else
+        {
+            <input asp-for="Person.Gender"
+                   id="gender-none"
+                   type="radio"
+                   value=""
+                   disabled />
+        }
+        <label for="gender-none">None</label>
+
+        @foreach (var gender in DisplayEnums.Genders)
+        {
+            if (gender.Key == Model.Person.Gender)
+            {
+                <input asp-for="Person.Gender"
+                       id="gender-@(gender.Key)"
+                       type="radio"
+                       value="@gender.Key"
+                       checked
+                       disabled />
+            }
+            else
+            {
+                <input asp-for="Person.Gender"
+                       id="gender-@(gender.Key)"
+                       type="radio"
+                       value="@gender.Key"
+                       disabled />
+            }
+            <label for="gender-@(gender.Key)">@gender.Value</label>
+        }
+    </fieldset>
+
+    <label asp-for="Person.BirthDate">Date of Birth</label>
+    <input asp-for="Person.BirthDate" type="date" disabled />
+
+    <label asp-for="Person.EmailAddress">Email Address</label>
+    <input asp-for="Person.EmailAddress" type="email" disabled />
+
+    <label asp-for="Person.PhoneNumber">Phone Number</label>
+    <input asp-for="Person.PhoneNumber" type="tel" disabled />
+
+    <label asp-for="Person.HomeAddress">Home Address</label>
+    <input asp-for="Person.HomeAddress" type="text" disabled />
+
+    <label asp-for="Person.CountryId">Country</label>
+    <select asp-for="Person.CountryId" disabled>
+        @if (Model.Country != null)
+        {
+            <option value="@Model.Person.CountryId" selected>
+                @Model.Country.Name
+            </option>
+        }
+        else { <option value="" selected>None</option> }
+    </select>
+
+    <label asp-for="Person.Note">Note</label>
+    <textarea asp-for="Person.Note" disabled></textarea>
+
+    <button type="submit">Delete Person</button>
+</form>

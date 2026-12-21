@@ -22,7 +22,7 @@
             value="" checked />
         <label for="gender-none">None</label>
 
-        @foreach (var gender in Model.DisplayGenders)
+        @foreach (var gender in DisplayEnums.Genders)
         {
             <input asp-for="Request.Gender"
                 id="gender-@(gender.Key)"
@@ -57,7 +57,7 @@
     </select>
 
     <label asp-for="Request.Note">Note</label>
-    <input asp-for="Request.Note" type="text" />
+    <textarea asp-for="Request.Note"></textarea>
 
     <button type="submit">Add Person</button>
 </form>

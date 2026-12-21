@@ -2,16 +2,17 @@
 
 @{
     PersonField field = (PersonField)ViewData["HeaderField"]!;
-    string displayField = Model.DisplayPersonFields[field];
+    string displayField = DisplayEnums.PersonFields[field];
 
     bool isSelected = field == Model.CurSortField;
 
-    string displayCurSortOrder = isSelected && Model.CurSortOrder == SortOrder.Asc ?
-        "Asc." : "Desc.";
-
+    SortOrder curSortOrder = isSelected && Model.CurSortOrder == SortOrder.Asc ?
+        SortOrder.Asc : SortOrder.Desc;
+    string displayCurSortOrder = DisplayEnums.SortOrders[curSortOrder];
+    
     SortOrder otherSortOrder = isSelected && Model.CurSortOrder == SortOrder.Asc ?
         SortOrder.Desc : SortOrder.Asc;
-    string displayOtherSortOrder = otherSortOrder == SortOrder.Asc ? "Asc." : "Desc.";
+    string displayOtherSortOrder = DisplayEnums.SortOrders[otherSortOrder];
 
     string displaySortOrderText = isSelected ?
         $"({displayCurSortOrder} to {displayOtherSortOrder})" : $"({displayOtherSortOrder})";

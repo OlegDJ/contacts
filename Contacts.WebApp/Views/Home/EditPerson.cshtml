@@ -18,28 +18,39 @@
     <fieldset>
         <legend>Gender</legend>
 
-        <input asp-for="Request.Gender"
-               id="gender-none"
-               type="radio"
-               value="" />
+        @if (Model.Request.Gender == null)
+        {
+            <input asp-for="Request.Gender"
+                id="gender-none"
+                type="radio"
+                value=""
+                checked />
+        }
+        else
+        {
+            <input asp-for="Request.Gender"
+                id="gender-none"
+                type="radio"
+                value="" />
+        }
         <label for="gender-none">None</label>
 
-        @foreach (var gender in Model.DisplayGenders)
+        @foreach (var gender in DisplayEnums.Genders)
         {
             if (gender.Key == Model.Request.Gender)
             {
                 <input asp-for="Request.Gender"
-                        id="gender-@(gender.Key)"
-                        type="radio"
-                        value="@gender.Key"
-                        checked />
+                    id="gender-@(gender.Key)"
+                    type="radio"
+                    value="@gender.Key"
+                    checked />
             }
             else
             {
                 <input asp-for="Request.Gender"
-                        id="gender-@(gender.Key)"
-                        type="radio"
-                        value="@gender.Key" />
+                    id="gender-@(gender.Key)"
+                    type="radio"
+                    value="@gender.Key" />
             }
             <label for="gender-@(gender.Key)">@gender.Value</label>
         }
@@ -74,7 +85,7 @@
     </select>
 
     <label asp-for="Request.Note">Note</label>
-    <input asp-for="Request.Note" type="text" />
+    <textarea asp-for="Request.Note"></textarea>
 
     <button type="submit">Edit Person</button>
 </form>

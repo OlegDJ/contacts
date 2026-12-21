@@ -9,11 +9,11 @@
 <form asp-controller="Home" asp-action="Index" method="get">
     <label for="filter-field">Filter By</label>
     <select id="filter-field" name="filterField">
-        @foreach (var field in Model.DisplayPersonFields)
+        @foreach (var field in DisplayEnums.PersonFields)
         {
             if (field.Key == Model.CurFilterField)
             {
-                <option value="@field.Key" selected="selected">@field.Value</option>
+                <option value="@field.Key" selected>@field.Value</option>
             }
             else { <option value="@field.Key">@field.Value</option> }
         }
@@ -22,7 +22,7 @@
     <input id="filter-term"
         name="filterTerm"
         type="search"
-        placeholder="John Doe, gmail.com, 22..."
+        placeholder="John, gmail.com, 1990..."
         value="@Model.CurFilterTerm" />
 
     <input name="sortField" value="@Model.CurSortField" hidden />
@@ -47,7 +47,7 @@
 <table>
     <thead>
         <tr>
-            @foreach(var field in Model.DisplayPersonFields)
+            @foreach (var field in DisplayEnums.PersonFields)
             {
                 @await Html.PartialAsync(
                     "_IndexTableSortingHeader",
@@ -60,7 +60,7 @@
                     Dictionary<string, string?> routeData = new()
                     {
                         { "filterField", Model.CurFilterField.ToString() },
-                        { "filterTerm", Model.CurFilterTerm?.ToString() }
+                        { "filterTerm", Model.CurFilterTerm }
                     };
                 }
                 <a asp-controller="Home"
@@ -72,9 +72,9 @@
         </tr>
     </thead>
     <tbody>
-        @if (Model.DisplayPeople.Count > 0)
+        @if (Model.People.Count > 0)
         {
-            foreach (PersonResponse response in Model.DisplayPeople)
+            foreach (PersonResponse response in Model.People)
             {
                 <tr>
                     <td>@response.Name</td>
@@ -82,7 +82,7 @@
                     <td>
                         @if (response.Gender != null)
                         {
-                            @Model.DisplayGenders[response.Gender.Value]
+                            @DisplayEnums.Genders[response.Gender.Value]
                         }
                     </td>
                     <td>@response.BirthDate?.ToString("yyyy-MM-dd")</td>
@@ -92,10 +92,8 @@
                     <td>
                         @if (response.CountryId != null && Model.Countries.Count > 0)
                         {
-                            <p>
-                                @Model.Countries.FirstOrDefault(c =>
-                                    c.Id == response.CountryId)?.Name
-                            </p>
+                            @Model.Countries.FirstOrDefault(c =>
+                                c.Id == response.CountryId)?.Name
                         }
                     </td>
                     <td>@response.Note</td>
