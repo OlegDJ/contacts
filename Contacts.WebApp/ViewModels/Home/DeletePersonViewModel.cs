@@ -4,5 +4,5 @@ namespace Contacts.WebApp.ViewModels.Home;
 
 public record DeletePersonViewModel : HomeViewModel
 {
-    public PersonResponse? Response { get; init; }
+    public required PersonResponse Response { get; init; }
 }

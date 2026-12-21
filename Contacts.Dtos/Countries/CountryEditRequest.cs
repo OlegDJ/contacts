@@ -2,5 +2,5 @@
 
 public record CountryEditRequest : CountryRequest
 {
-    public Guid Id { get; init; }
+    public required Guid Id { get; init; }
 }

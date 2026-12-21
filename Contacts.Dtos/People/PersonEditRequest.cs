@@ -1,6 +1,9 @@
-﻿namespace Contacts.Dtos.People;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Contacts.Dtos.People;
 
 public record PersonEditRequest : PersonRequest
 {
-    public Guid Id { get; init; }
+    [Required]
+    public required Guid Id { get; init; }
 }

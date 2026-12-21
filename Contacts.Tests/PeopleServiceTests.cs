@@ -707,17 +707,18 @@ public class PeopleServiceTests
 
     private static PersonResponse ToExpectedResponse(Guid id, PersonRequest request)
     {
-        return new(
-            id,
-            request.Name,
-            request.Surname,
-            request.Gender,
-            request.BirthDate,
-            request.EmailAddress,
-            request.PhoneNumber,
-            request.HomeAddress,
-            request.CountryId,
-            request.Note
-        );
+        return new()
+        {
+            Id = id,
+            Name = request.Name,
+            Surname = request.Surname,
+            Gender = request.Gender,
+            BirthDate = request.BirthDate,
+            EmailAddress = request.EmailAddress,
+            PhoneNumber = request.PhoneNumber,
+            HomeAddress = request.HomeAddress,
+            CountryId = request.CountryId,
+            Note = request.Note
+        };
     }
 }

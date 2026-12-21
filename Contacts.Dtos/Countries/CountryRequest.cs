@@ -6,7 +6,7 @@ public abstract record CountryRequest
 {
     [Required]
     [StringLength(100)]
-    public string Name { get; init; } = string.Empty;
+    public required string Name { get; init; }
 
     [StringLength(5)]
     public string? PhoneCode { get; init; }

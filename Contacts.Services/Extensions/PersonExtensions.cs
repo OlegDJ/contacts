@@ -6,21 +6,20 @@ namespace Contacts.Services.Extensions;
 
 public static class PersonExtensions
 {
-    public static PersonResponse ToPersonResponse(this Person person)
-    {
-        return new(
-            person.Id,
-            person.Name,
-            person.Surname,
-            ParseGender(person.Gender),
-            person.BirthDate,
-            person.EmailAddress,
-            person.PhoneNumber,
-            person.HomeAddress,
-            person.CountryId,
-            person.Note
-        );
-    }
+    public static PersonResponse ToPersonResponse(this Person person) =>
+        new()
+        {
+            Id = person.Id,
+            Name = person.Name,
+            Surname = person.Surname,
+            Gender = ParseGender(person.Gender),
+            BirthDate = person.BirthDate,
+            EmailAddress = person.EmailAddress,
+            PhoneNumber = person.PhoneNumber,
+            HomeAddress = person.HomeAddress,
+            CountryId = person.CountryId,
+            Note = person.Note
+        };
 
     private static Gender? ParseGender(string? gender)
     {
@@ -31,10 +30,8 @@ public static class PersonExtensions
         else return result;
     }
 
-    public static Person ToPerson(this PersonAddRequest request)
-    {
-        return MapRequestToPerson(request);
-    }
+    public static Person ToPerson(this PersonAddRequest request) =>
+        MapRequestToPerson(request);
 
     public static Person ToPerson(this PersonEditRequest request)
     {

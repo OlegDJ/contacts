@@ -8,7 +8,7 @@ public abstract record PersonRequest
 {
     [Required]
     [StringLength(100)]
-    public string Name { get; init; } = string.Empty;
+    public required string Name { get; init; }
 
     [StringLength(100)]
     public string? Surname { get; init; }

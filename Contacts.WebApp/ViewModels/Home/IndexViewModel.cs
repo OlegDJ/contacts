@@ -23,9 +23,9 @@ public record IndexViewModel : HomeViewModel
         { PersonField.Note, "Note" }
     };
 
-    public PersonField CurFilterField { get; init; }
-    public string? CurFilterTerm { get; init; }
+    public required PersonField CurFilterField { get; init; }
+    public required string? CurFilterTerm { get; init; }
 
-    public PersonField CurSortField { get; init; }
-    public SortOrder CurSortOrder { get; init; }
+    public required PersonField CurSortField { get; init; }
+    public required SortOrder CurSortOrder { get; init; }
 }

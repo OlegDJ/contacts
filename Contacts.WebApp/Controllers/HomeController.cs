@@ -46,6 +46,7 @@ public class HomeController(
     {
         AddPersonViewModel viewModel = new()
         {
+            Request = new() { Name = string.Empty },
             Countries = await _countriesService.GetAllCountries()
         };
         return View(viewModel);

@@ -37,7 +37,11 @@
             { "sortOrder", Model.CurSortOrder.ToString() }
         };
     }
-    <a asp-controller="Home" asp-action="Index" asp-all-route-data="routeData">Clear</a>
+    <a asp-controller="Home"
+        asp-action="Index"
+        asp-all-route-data="routeData">
+        Clear Filtering
+    </a>
 </form>
 
 <table>
@@ -51,7 +55,20 @@
                     new ViewDataDictionary(ViewData) { { "HeaderField", field.Key } }
                 )
             }
-            <th>Actions</th>
+            <th>
+                @{
+                    Dictionary<string, string?> routeData = new()
+                    {
+                        { "filterField", Model.CurFilterField.ToString() },
+                        { "filterTerm", Model.CurFilterTerm?.ToString() }
+                    };
+                }
+                <a asp-controller="Home"
+                    asp-action="Index"
+                    asp-all-route-data="routeData">
+                    Clear Sorting
+                </a>
+            </th>
         </tr>
     </thead>
     <tbody>

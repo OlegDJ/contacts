@@ -4,5 +4,5 @@ namespace Contacts.WebApp.ViewModels.Home;
 
 public record EditPersonViewModel : HomeViewModel
 {
-    public PersonEditRequest Request { get; init; } = new();
+    public required PersonEditRequest Request { get; init; }
 }
