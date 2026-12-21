@@ -43,65 +43,63 @@
     <a asp-controller="Home" asp-action="Index" asp-all-route-data="routeData">Clear</a>
 </form>
 
-@{
-    if (Model.DisplayPeople.Count > 0)
-    {
-        <table>
-            <thead>
-                <tr>
-                    @foreach(var field in Model.DisplayPersonFields)
-                    {
-                        @await Html.PartialAsync(
-                            "_IndexTableSortingHeader",
-                            Model,
-                            new ViewDataDictionary(ViewData) { { "HeaderField", field.Key } }
-                        )
-                    }
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (PersonResponse response in Model.DisplayPeople)
+@if (Model.DisplayPeople.Count > 0)
+{
+    <table>
+        <thead>
+            <tr>
+                @foreach(var field in Model.DisplayPersonFields)
                 {
-                    <tr>
-                        <td>@response.Name</td>
-                        <td>@response.Surname</td>
-                        <td>
-                            @if (response.Gender != null)
-                            {
-                                @Model.DisplayGenders[response.Gender.Value]
-                            }
-                        </td>
-                        <td>@response.BirthDate?.ToString("yyyy-MM-dd")</td>
-                        <td>@response.EmailAddress</td>
-                        <td>@response.PhoneNumber</td>
-                        <td>@response.HomeAddress</td>
-                        <td>
-                            @if (response.CountryId != null && Model.Countries != null)
-                            {
-                                <p>
-                                    @Model.Countries.FirstOrDefault(c =>
-                                        c.Id == response.CountryId)?.Name
-                                </p>
-                            }
-                        </td>
-                        <td>@response.Note</td>
-                        <td>
-                            <a asp-controller="Home"
-                                asp-action="EditPerson"
-                                asp-route-id="@response.Id">
-                                Edit
-                            </a>
-                            <a asp-controller="Home"
-                                asp-action="DeletePerson"
-                                asp-route-id="@response.Id">
-                                Delete
-                            </a>
-                        </td>
-                    </tr>
+                    @await Html.PartialAsync(
+                        "_IndexTableSortingHeader",
+                        Model,
+                        new ViewDataDictionary(ViewData) { { "HeaderField", field.Key } }
+                    )
                 }
-            </tbody>
-        </table>
-    }
-    else { <h2>Nope. Nothing. Nada.</h2> }
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (PersonResponse response in Model.DisplayPeople)
+            {
+                <tr>
+                    <td>@response.Name</td>
+                    <td>@response.Surname</td>
+                    <td>
+                        @if (response.Gender != null)
+                        {
+                            @Model.DisplayGenders[response.Gender.Value]
+                        }
+                    </td>
+                    <td>@response.BirthDate?.ToString("yyyy-MM-dd")</td>
+                    <td>@response.EmailAddress</td>
+                    <td>@response.PhoneNumber</td>
+                    <td>@response.HomeAddress</td>
+                    <td>
+                        @if (response.CountryId != null && Model.Countries != null)
+                        {
+                            <p>
+                                @Model.Countries.FirstOrDefault(c =>
+                                    c.Id == response.CountryId)?.Name
+                            </p>
+                        }
+                    </td>
+                    <td>@response.Note</td>
+                    <td>
+                        <a asp-controller="Home"
+                            asp-action="EditPerson"
+                            asp-route-id="@response.Id">
+                            Edit
+                        </a>
+                        <a asp-controller="Home"
+                            asp-action="DeletePerson"
+                            asp-route-id="@response.Id">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
 }
+else { <p>Nope. Nothing. Nada.</p> }

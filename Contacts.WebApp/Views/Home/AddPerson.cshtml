@@ -1,0 +1,66 @@
+﻿@model AddPersonViewModel
+
+@{
+    ViewBag.Title = "Add Person";
+}
+
+<h2>Add Person</h2>
+
+<form asp-controller="Home" asp-action="AddPerson" method="post">
+    <label asp-for="Request.Name">Name</label>
+    <input asp-for="Request.Name" type="text" />
+
+    <label asp-for="Request.Surname">Surname</label>
+    <input asp-for="Request.Surname" type="text" />
+
+    <fieldset>
+        <legend>Gender</legend>
+
+        <input asp-for="Request.Gender"
+            id="gender-none"
+            type="radio"
+            value="" checked />
+        <label for="gender-none">None</label>
+
+        @if (Model.DisplayGenders != null)
+        {
+            foreach (var gender in Model.DisplayGenders)
+            {
+                <input asp-for="Request.Gender"
+                    id="gender-@(gender.Key)"
+                    type="radio"
+                    value="@gender.Key" />
+                <label for="gender-@(gender.Key)">@gender.Value</label>
+            }
+        }
+    </fieldset>
+
+    <label asp-for="Request.BirthDate">Date of Birth</label>
+    <input asp-for="Request.BirthDate" type="date" />
+
+    <label asp-for="Request.EmailAddress">Email Address</label>
+    <input asp-for="Request.EmailAddress" type="email" />
+
+    <label asp-for="Request.PhoneNumber">Phone Number</label>
+    <input asp-for="Request.PhoneNumber" type="tel" />
+
+    <label asp-for="Request.HomeAddress">Home Address</label>
+    <input asp-for="Request.HomeAddress" type="text" />
+
+    <label asp-for="Request.CountryId">Country</label>
+    <select asp-for="Request.CountryId">
+        <option value="" selected>None</option>
+        @if (Model.Countries != null)
+        {
+            foreach (CountryResponse country in Model.Countries)
+            {
+                <option value="@country.Id">@country.Name</option>
+            }
+        }
+    </select>
+
+    <label asp-for="Request.Note">Note</label>
+    <input asp-for="Request.Note" type="text" />
+
+    <button type="submit">Add Person</button>
+</form>
