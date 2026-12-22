@@ -1,0 +1,17 @@
+﻿@model CountryAddRequest
+
+@{
+    ViewBag.Title = "Add Country";
+}
+
+<h2>Add Country</h2>
+
+<form asp-controller="Admin" asp-action="AddCountry" method="post">
+    <label asp-for="Name">Name</label>
+    <input asp-for="Name" type="text" />
+
+    <label asp-for="PhoneCode">Phone Code</label>
+    <input asp-for="PhoneCode" type="text" />
+
+    <button type="submit">Add Country</button>
+</form>
