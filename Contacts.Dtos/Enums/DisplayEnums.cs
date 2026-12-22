@@ -1,6 +1,5 @@
 ﻿namespace Contacts.Dtos.Enums;
 
-// TODO: Use display names in services for filtering and sorting.
 /// <summary>
 /// Contains dictionaries of enums and their
 /// display names used both in services and web app.

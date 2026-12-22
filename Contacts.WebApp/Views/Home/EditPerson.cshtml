@@ -11,6 +11,7 @@
     
     <label asp-for="Request.Name">Name</label>
     <input asp-for="Request.Name" type="text" />
+    <span asp-validation-for="Request.Name"></span>
 
     <label asp-for="Request.Surname">Surname</label>
     <input asp-for="Request.Surname" type="text" />
@@ -61,9 +62,11 @@
 
     <label asp-for="Request.EmailAddress">Email Address</label>
     <input asp-for="Request.EmailAddress" type="email" />
+    <span asp-validation-for="Request.EmailAddress"></span>
 
     <label asp-for="Request.PhoneNumber">Phone Number</label>
     <input asp-for="Request.PhoneNumber" type="tel" />
+    <span asp-validation-for="Request.PhoneNumber"></span>
 
     <label asp-for="Request.HomeAddress">Home Address</label>
     <input asp-for="Request.HomeAddress" type="text" />
