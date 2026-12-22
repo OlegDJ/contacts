@@ -1,0 +1,19 @@
+﻿@model CountryResponse
+
+@{
+    ViewBag.Title = "Delete Country";
+}
+
+<h2>Delete Country</h2>
+
+<form asp-controller="Admin" asp-action="DeleteCountry" method="post">
+    <input asp-for="Id" value="@Model.Id" hidden />
+
+    <label asp-for="Name">Name</label>
+    <input asp-for="Name" type="text" disabled />
+
+    <label asp-for="PhoneCode">Phone Code</label>
+    <input asp-for="PhoneCode" type="text" disabled />
+
+    <button type="submit">Delete Country</button>
+</form>

@@ -42,4 +42,60 @@ public class AdminController(ICountriesService countriesService) : Controller
 
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpGet("edit-country")]
+    public async Task<IActionResult> EditCountry(Guid id)
+    {
+        CountryResponse? response = await _countriesService.GetCountryById(id);
+        if (response == null)
+            return BadRequest("Cancelled.\nNo entry with given ID.");
+
+        CountryEditRequest request = new()
+        {
+            Id = response.Id,
+            Name = response.Name,
+            PhoneCode = response.PhoneCode
+        };
+
+        return View(request);
+    }
+
+    [HttpPost("edit-country")]
+    public async Task<IActionResult> EditCountry([FromForm] CountryEditRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            var errorMessages = ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage);
+            return BadRequest("Cancelled.\n" + string.Join('\n', errorMessages));
+        }
+
+        CountryResponse? response = await _countriesService.EditCountry(request);
+        if (response == null)
+            return BadRequest("Failed.\nServer responded with null.");
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet("delete-country")]
+    public async Task<IActionResult> DeleteCountry(Guid id)
+    {
+        CountryResponse? response = await _countriesService.GetCountryById(id);
+        if (response == null)
+            return BadRequest("Cancelled.\nNo entry with given ID.");
+
+        return View(response);
+    }
+
+    [HttpPost("delete-country")]
+    public async Task<IActionResult> DeleteCountry([FromForm] CountryResponse country)
+    {
+        bool isDeleted = await _countriesService.DeleteCountry(country.Id);
+
+        if (!isDeleted)
+            return BadRequest("Failed.\nCould not delete entry.");
+
+        return RedirectToAction(nameof(Index));
+    }
 }
