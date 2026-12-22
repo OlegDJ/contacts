@@ -1,5 +1,45 @@
-﻿@{
+﻿@model IndexViewModel
+
+@{
     ViewBag.Title = "Admin";
 }
 
-<h2>Nothing here yet!</h2>
+<p>Although this page's naming suggests some sort of authentication and regulation,
+    its main purpose is to rather manipulate supportive secondary data that otherwise
+    should not be accessed via main pages.</p>
+
+<a asp-controller="Admin" asp-action="AddCountry">Add Country</a>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Phone Code</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Countries.Count > 0)
+        {
+            foreach (CountryResponse country in Model.Countries)
+            {
+                <tr>
+                    <td>@country.Name</td>
+                    <td>@country.PhoneCode</td>
+                    <td>
+                        <a asp-controller="Admin"
+                            asp-action="EditCountry"
+                            asp-route-id="@country.Id">
+                            Edit
+                        </a>
+                        <a asp-controller="Admin"
+                            asp-action="DeleteCountry"
+                            asp-route-id="@country.Id">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

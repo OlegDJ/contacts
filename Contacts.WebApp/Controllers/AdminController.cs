@@ -1,9 +1,18 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Contacts.ServiceContracts;
+using Contacts.WebApp.ViewModels.Admin;
 
 namespace Contacts.WebApp.Controllers;
 
 [Route("[controller]")]
-public class AdminController : Controller
+public class AdminController(ICountriesService countriesService) : Controller
 {
-    public IActionResult Index() => View();
+    private readonly ICountriesService _countriesService = countriesService;
+
+    public async Task<IActionResult> Index()
+    {
+        IndexViewModel viewModel = new(await _countriesService.GetAllCountries());
+
+        return View(viewModel);
+    }
 }
