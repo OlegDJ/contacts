@@ -132,4 +132,10 @@ public class PeopleService(
 
     public async Task<bool> DeletePerson(Guid id) =>
         _people.RemoveAll(p => p.Id == id) > 0;
+
+    public async Task ClearCountryReferences(Guid countryId)
+    {
+        foreach (Person person in _people.Where(p => p.CountryId == countryId))
+            person.CountryId = null;
+    }
 }

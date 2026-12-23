@@ -37,4 +37,7 @@ public interface IPeopleService
 
     /// <returns>True if the person was deleted; false if not found.</returns>
     Task<bool> DeletePerson(Guid id);
+
+    /// <summary>Removes country ID from all people who reference it.</summary>
+    Task ClearCountryReferences(Guid countryId);
 }
