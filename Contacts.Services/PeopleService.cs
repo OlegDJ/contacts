@@ -43,9 +43,9 @@ public class PeopleService(
         {
             PersonField.Name => [.. people.Where(p => matches(p.Name))],
             PersonField.Surname => [.. people.Where(p => matches(p.Surname))],
-            PersonField.Gender => [.. people.Where(p => p.Gender?
-                .ToString()
-                .StartsWith(filterTerm, StringComparison.OrdinalIgnoreCase) == true)],
+            PersonField.Gender => [.. people.Where(p =>
+                p.Gender is Gender gender && DisplayEnums.Genders[gender]
+                    .StartsWith(filterTerm, StringComparison.OrdinalIgnoreCase))],
             PersonField.BirthDate => [.. people.Where(p =>
                 matches(p.BirthDate?.ToString("yyyy-MM-dd"))
             )],
@@ -82,7 +82,9 @@ public class PeopleService(
         {
             PersonField.Name => sorted(p => p.Name),
             PersonField.Surname => sorted(p => p.Surname),
-            PersonField.Gender => sorted(p => p.Gender.ToString()),
+            PersonField.Gender => sorted(p =>
+                p.Gender is Gender gender ? DisplayEnums.Genders[gender] : null
+            ),
             PersonField.BirthDate => sorted(p => p.BirthDate?.ToString("yyyy-MM-dd")),
             PersonField.EmailAddress => sorted(p => p.EmailAddress),
             PersonField.PhoneNumber => sorted(p => p.PhoneNumber),

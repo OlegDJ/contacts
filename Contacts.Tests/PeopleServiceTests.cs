@@ -210,6 +210,18 @@ public class PeopleServiceTests
 
         Assert.Empty(response);
     }
+
+    [Fact]
+    public async Task GetFilteredPeople_GenderDisplayName_ReturnsMatchingPerson()
+    {
+        PersonResponse alex = await AddValidPerson(
+            new PersonAddRequest { Name = "Alex", Gender = Gender.NonBinary }
+        );
+
+        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Gender, "non-b");
+
+        Assert.Equal(alex, Assert.Single(response));
+    }
     #endregion
 
     #region SortPeople
