@@ -13,13 +13,17 @@ public static class CountryExtensions
             PhoneCode = country.PhoneCode
         };
 
-    public static Country ToCountry(this CountryAddRequest request) =>
-        MapRequestToCountry(request);
+    public static Country ToCountry(this CountryAddRequest request)
+    {
+        Country country = MapRequestToCountry(request);
+        country.Id = Guid.NewGuid();
+
+        return country;
+    }
 
     public static Country ToCountry(this CountryEditRequest request)
     {
         Country country = MapRequestToCountry(request);
-
         country.Id = request.Id;
         
         return country;
@@ -28,7 +32,7 @@ public static class CountryExtensions
     private static Country MapRequestToCountry(CountryRequest request) =>
         new()
         {
-            Name = request.Name,
+            Name = request.Name.Trim(),
             PhoneCode = request.PhoneCode
         };
 }

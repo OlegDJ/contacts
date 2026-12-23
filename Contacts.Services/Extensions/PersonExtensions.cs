@@ -30,10 +30,15 @@ public static class PersonExtensions
         else return result;
     }
 
-    public static Person ToPerson(this PersonAddRequest request) =>
-        MapRequestToPerson(request);
+    public static Person ToPerson(this PersonAddRequest request)
+    {
+        Person person = MapRequestToPerson(request);
 
-    // TODO: Use this extension.
+        person.Id = Guid.NewGuid();
+
+        return person;
+    }
+
     public static Person ToPerson(this PersonEditRequest request)
     {
         Person person = MapRequestToPerson(request);
@@ -47,15 +52,15 @@ public static class PersonExtensions
     {
         return new()
         {
-            Name = request.Name,
-            Surname = request.Surname,
+            Name = request.Name.Trim(),
+            Surname = request.Surname?.Trim(),
             Gender = request.Gender?.ToString(),
             BirthDate = request.BirthDate,
-            EmailAddress = request.EmailAddress,
-            PhoneNumber = request.PhoneNumber,
-            HomeAddress = request.HomeAddress,
+            EmailAddress = request.EmailAddress?.Trim(),
+            PhoneNumber = request.PhoneNumber?.Trim(),
+            HomeAddress = request.HomeAddress?.Trim(),
             CountryId = request.CountryId,
-            Note = request.Note
+            Note = request.Note?.Trim()
         };
     }
 }

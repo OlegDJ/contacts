@@ -23,14 +23,13 @@ public class CountriesService(bool loadMockData = true) : ICountriesService
     public async Task<CountryResponse?> AddCountry(CountryAddRequest request)
     {
         ValidationHelper.ValidateModel(request);
-
+        
         if (_countries.Any(c =>
-            c.Name.Trim().Equals(request.Name.Trim(), StringComparison.OrdinalIgnoreCase)
+            c.Name.Equals(request.Name.Trim(), StringComparison.OrdinalIgnoreCase)
         ))
             return null;
 
         Country country = request.ToCountry();
-        country.Id = Guid.NewGuid();
 
         _countries.Add(country);
 
@@ -43,15 +42,16 @@ public class CountriesService(bool loadMockData = true) : ICountriesService
 
         if (_countries.Any(c =>
             c.Id != request.Id &&
-            c.Name.Trim().Equals(request.Name.Trim(), StringComparison.OrdinalIgnoreCase)
+            c.Name.Equals(request.Name.Trim(), StringComparison.OrdinalIgnoreCase)
         ))
             return null;
 
-        Country? country = _countries.FirstOrDefault(c => c.Id == request.Id);
-        if (country == null) return null;
+        int countryIndex = _countries.FindIndex(c => c.Id == request.Id);
+        if (countryIndex == -1) return null;
 
-        country.Name = request.Name;
-        country.PhoneCode = request.PhoneCode;
+        Country country = request.ToCountry();
+
+        _countries[countryIndex] = country;
 
         return country.ToCountryResponse();
     }

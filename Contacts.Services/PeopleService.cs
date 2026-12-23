@@ -104,7 +104,6 @@ public class PeopleService(
             return null;
 
         Person person = request.ToPerson();
-        person.Id = Guid.NewGuid();
 
         _people.Add(person);
 
@@ -119,18 +118,12 @@ public class PeopleService(
             await _countriesService.GetCountryById(countryId) == null)
             return null;
 
-        Person? person = _people.FirstOrDefault(p => p.Id == request.Id);
-        if (person == null) return null;
+        int personIndex = _people.FindIndex(p => p.Id == request.Id);
+        if (personIndex == -1) return null;
 
-        person.Name = request.Name;
-        person.Surname = request.Surname;
-        person.Gender = request.Gender?.ToString();
-        person.BirthDate = request.BirthDate;
-        person.EmailAddress = request.EmailAddress;
-        person.PhoneNumber = request.PhoneNumber;
-        person.HomeAddress = request.HomeAddress;
-        person.CountryId = request.CountryId;
-        person.Note = request.Note;
+        Person person = request.ToPerson();
+
+        _people[personIndex] = person;
 
         return person.ToPersonResponse();
     }
