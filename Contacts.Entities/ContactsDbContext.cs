@@ -1,0 +1,28 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Contacts.Entities.MockData;
+
+namespace Contacts.Entities;
+
+public class ContactsDbContext(DbContextOptions options) : DbContext(options)
+{
+    public DbSet<Person> Person { get; set; }
+    
+    public DbSet<Country> Country { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Country>().ToTable("country");
+        
+        modelBuilder.Entity<Person>().ToTable("person");
+        
+        List<Country> country = JsonParser.GetCountry();
+        foreach (Country entry in country)
+            modelBuilder.Entity<Country>().HasData(entry);
+
+        List<Person> person = JsonParser.GetPerson();
+        foreach (Person entry in person)
+            modelBuilder.Entity<Person>().HasData(entry);
+    }
+}
