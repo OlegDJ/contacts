@@ -2,6 +2,7 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
+using AutoFixture;
 using Contacts.Entities;
 
 namespace Contacts.Tests;
@@ -24,7 +25,16 @@ public abstract class SqliteTestsBase : IDisposable
         db.Database.EnsureCreated();
     }
 
+    protected IFixture Fixture { get; } = new Fixture().Customize(new MockDataCustomization());
+
     protected ContactsDbContext CreateContext() => new TestContactsDbContext(_options);
+
+    /// <returns>Entity read through a new context, bypassing the services' tracked data.</returns>
+    protected async Task<TEntity?> FindStored<TEntity>(Guid id) where TEntity : class
+    {
+        using ContactsDbContext db = CreateContext();
+        return await db.FindAsync<TEntity>([id], TestContext.Current.CancellationToken);
+    }
 
     public void Dispose()
     {

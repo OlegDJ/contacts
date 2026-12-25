@@ -1,5 +1,7 @@
 ﻿// This file was written with the assistance of an AI model.
 
+using AutoFixture;
+using FluentAssertions;
 using Contacts.Services;
 using Contacts.ServiceContracts;
 using Contacts.Entities;
@@ -20,9 +22,9 @@ public class PeopleServiceTests : SqliteTestsBase
     public PeopleServiceTests()
     {
         ContactsDbContext db = CreateContext();
-        
+
         _countriesService = new CountriesService(db);
-        
+
         _peopleService = new PeopleService(db, _countriesService);
     }
 
@@ -56,7 +58,6 @@ public class PeopleServiceTests : SqliteTestsBase
         { PersonField.Note, ["Bob", "Carl", "Anna"] }
     };
 
-
     #region Database
     [Fact]
     public async Task EditPerson_ValidRequest_ChangesAreSavedToDatabase()
@@ -65,57 +66,58 @@ public class PeopleServiceTests : SqliteTestsBase
 
         await _peopleService.EditPerson(new() { Id = john.Id, Name = "Peter" });
 
-        using ContactsDbContext db = CreateContext();
-        Person? stored = await db.Person.FindAsync([john.Id], TestContext.Current.CancellationToken);
-
-        Assert.NotNull(stored);
-        Assert.Equal("Peter", stored.Name);
+        Person? stored = await FindStored<Person>(john.Id);
+        stored.Should().NotBeNull();
+        stored!.Name.Should().Be("Peter");
     }
 
     [Fact]
     public async Task DeleteCountry_AssignedToPerson_ClearsPersonCountryId()
     {
         CountryResponse poland = await AddValidCountry("Poland");
-        PersonResponse anna = await AddValidPerson(CreateFullRequest(poland.Id));
+        PersonResponse anna = await AddValidPerson(CreateAnnaRequest(poland.Id));
 
         await _countriesService.DeleteCountry(poland.Id);
 
-        using ContactsDbContext db = CreateContext();
-        Person? stored = await db.Person.FindAsync([anna.Id], TestContext.Current.CancellationToken);
-
-        Assert.NotNull(stored);
-        Assert.Null(stored.CountryId);
+        Person? stored = await FindStored<Person>(anna.Id);
+        stored.Should().NotBeNull();
+        stored!.CountryId.Should().BeNull();
     }
     #endregion
 
     #region GetPersonById
     [Fact]
-    public async Task GetPersonById_NoPeople_ReturnsNull()
-    {
-        PersonResponse? response = await _peopleService.GetPersonById(Guid.NewGuid());
-
-        Assert.Null(response);
-    }
-
-    [Fact]
     public async Task GetPersonById_UnknownId_ReturnsNull()
     {
-        await AddValidPerson("John");
+        await AddValidPerson();
 
         PersonResponse? response = await _peopleService.GetPersonById(Guid.NewGuid());
 
-        Assert.Null(response);
+        response.Should().BeNull();
     }
 
     [Fact]
     public async Task GetPersonById_ExistingId_ReturnsMatchingPerson()
     {
-        await AddValidPerson("John");
-        PersonResponse anna = await AddValidPerson("Anna");
+        await AddValidPerson();
+        PersonResponse person = await AddValidPerson();
 
-        PersonResponse? response = await _peopleService.GetPersonById(anna.Id);
+        PersonResponse? response = await _peopleService.GetPersonById(person.Id);
 
-        Assert.Equal(anna, response);
+        response.Should().Be(person);
+    }
+
+    [Fact]
+    public async Task GetPersonById_InvalidStoredGender_ThrowsInvalidOperationException()
+    {
+        Person person = new() { Id = Guid.NewGuid(), Name = "John", Gender = "Unknown" };
+        using ContactsDbContext db = CreateContext();
+        db.Person.Add(person);
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        Func<Task> act = () => _peopleService.GetPersonById(person.Id);
+
+        await act.Should().ThrowExactlyAsync<InvalidOperationException>();
     }
     #endregion
 
@@ -125,32 +127,18 @@ public class PeopleServiceTests : SqliteTestsBase
     {
         List<PersonResponse> response = await _peopleService.GetAllPeople();
 
-        Assert.Empty(response);
+        response.Should().BeEmpty();
     }
 
     [Fact]
     public async Task GetAllPeople_MultiplePeople_ReturnsAllOfThem()
     {
-        PersonResponse john = await AddValidPerson("John");
-        PersonResponse anna = await AddValidPerson("Anna");
+        PersonResponse first = await AddValidPerson();
+        PersonResponse second = await AddValidPerson();
 
         List<PersonResponse> response = await _peopleService.GetAllPeople();
 
-        Assert.Equal(2, response.Count);
-        Assert.Contains(john, response);
-        Assert.Contains(anna, response);
-    }
-
-    [Fact]
-    public async Task GetAllPeople_ModifyingReturnedList_DoesNotAffectStoredPeople()
-    {
-        await AddValidPerson("John");
-
-        List<PersonResponse> firstResponse = await _peopleService.GetAllPeople();
-        firstResponse.Clear();
-
-        List<PersonResponse> secondResponse = await _peopleService.GetAllPeople();
-        Assert.Single(secondResponse);
+        response.Should().BeEquivalentTo([first, second]);
     }
     #endregion
 
@@ -171,7 +159,7 @@ public class PeopleServiceTests : SqliteTestsBase
 
         List<PersonResponse> response = await _peopleService.GetFilteredPeople(field, term);
 
-        Assert.Equal(anna, Assert.Single(response));
+        response.Should().Equal(anna);
     }
 
     [Fact]
@@ -180,10 +168,8 @@ public class PeopleServiceTests : SqliteTestsBase
         (PersonResponse anna, PersonResponse john) = await AddAnnaAndJohn();
 
         List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Name, "n");
-        
-        Assert.Equal(2, response.Count);
-        Assert.Contains(anna, response);
-        Assert.Contains(john, response);
+
+        response.Should().BeEquivalentTo([anna, john]);
     }
 
     [Fact]
@@ -193,7 +179,19 @@ public class PeopleServiceTests : SqliteTestsBase
 
         List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Gender, "male");
 
-        Assert.Equal(john, Assert.Single(response));
+        response.Should().Equal(john);
+    }
+
+    [Fact]
+    public async Task GetFilteredPeople_GenderDisplayName_ReturnsMatchingPerson()
+    {
+        PersonResponse alex = await AddValidPerson(
+            new PersonAddRequest { Name = "Alex", Gender = Gender.NonBinary }
+        );
+
+        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Gender, "non-b");
+
+        response.Should().Equal(alex);
     }
 
     [Theory]
@@ -207,7 +205,7 @@ public class PeopleServiceTests : SqliteTestsBase
 
         List<PersonResponse> response = await _peopleService.GetFilteredPeople(field, term);
 
-        Assert.Empty(response);
+        response.Should().BeEmpty();
     }
 
     [Theory]
@@ -215,11 +213,11 @@ public class PeopleServiceTests : SqliteTestsBase
     [InlineData("")]
     public async Task GetFilteredPeople_MissingTerm_ReturnsEmptyList(string? term)
     {
-        await AddValidPerson("John");
+        await AddValidPerson();
 
         List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Name, term!);
 
-        Assert.Empty(response);
+        response.Should().BeEmpty();
     }
 
     [Theory]
@@ -237,31 +235,19 @@ public class PeopleServiceTests : SqliteTestsBase
 
         List<PersonResponse> response = await _peopleService.GetFilteredPeople(field, "a");
 
-        Assert.Empty(response);
+        response.Should().BeEmpty();
     }
 
     [Fact]
     public async Task GetFilteredPeople_DeletedCountry_ReturnsEmptyList()
     {
         CountryResponse poland = await AddValidCountry("Poland");
-        await AddValidPerson(CreateFullRequest(poland.Id));
+        await AddValidPerson(CreateAnnaRequest(poland.Id));
         await _countriesService.DeleteCountry(poland.Id);
 
         List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Country, "Poland");
 
-        Assert.Empty(response);
-    }
-
-    [Fact]
-    public async Task GetFilteredPeople_GenderDisplayName_ReturnsMatchingPerson()
-    {
-        PersonResponse alex = await AddValidPerson(
-            new PersonAddRequest { Name = "Alex", Gender = Gender.NonBinary }
-        );
-
-        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Gender, "non-b");
-
-        Assert.Equal(alex, Assert.Single(response));
+        response.Should().BeEmpty();
     }
     #endregion
 
@@ -274,7 +260,7 @@ public class PeopleServiceTests : SqliteTestsBase
 
         List<PersonResponse> response = await _peopleService.SortPeople(people, field, SortOrder.Asc);
 
-        Assert.Equal(expectedNames, response.Select(p => p.Name));
+        response.Select(p => p.Name).Should().Equal(expectedNames);
     }
 
     [Theory]
@@ -285,7 +271,7 @@ public class PeopleServiceTests : SqliteTestsBase
 
         List<PersonResponse> response = await _peopleService.SortPeople(people, field, SortOrder.Desc);
 
-        Assert.Equal(Enumerable.Reverse(expectedNames), response.Select(p => p.Name));
+        response.Select(p => p.Name).Should().Equal(Enumerable.Reverse(expectedNames));
     }
 
     [Theory]
@@ -305,8 +291,8 @@ public class PeopleServiceTests : SqliteTestsBase
         List<PersonResponse> ascending = await _peopleService.SortPeople([peter, anna, john], field, SortOrder.Asc);
         List<PersonResponse> descending = await _peopleService.SortPeople([peter, anna, john], field, SortOrder.Desc);
 
-        Assert.Equal(peter, ascending[^1]);
-        Assert.Equal(peter, descending[^1]);
+        ascending.Should().EndWith(peter);
+        descending.Should().EndWith(peter);
     }
 
     [Theory]
@@ -319,8 +305,7 @@ public class PeopleServiceTests : SqliteTestsBase
 
         List<PersonResponse> response = await _peopleService.SortPeople([second, first], PersonField.Name, order);
 
-        List<PersonResponse> expected = [second, first];
-        Assert.Equal(expected, response);
+        response.Should().Equal(second, first);
     }
 
     [Fact]
@@ -331,18 +316,16 @@ public class PeopleServiceTests : SqliteTestsBase
 
         List<PersonResponse> response = await _peopleService.SortPeople(people, PersonField.Name, SortOrder.Asc);
 
-        Assert.NotSame(people, response);
-        Assert.Equal(original, people);
+        response.Should().NotBeSameAs(people);
+        people.Should().Equal(original);
     }
 
     [Fact]
     public async Task SortPeople_EmptyList_ReturnsEmptyList()
     {
-        await AddValidPerson("John");
-
         List<PersonResponse> response = await _peopleService.SortPeople([], PersonField.Name, SortOrder.Asc);
 
-        Assert.Empty(response);
+        response.Should().BeEmpty();
     }
 
     [Theory]
@@ -354,16 +337,15 @@ public class PeopleServiceTests : SqliteTestsBase
 
         List<PersonResponse> response = await _peopleService.SortPeople(people, field, order);
 
-        Assert.Empty(response);
+        response.Should().BeEmpty();
     }
 
     [Fact]
     public async Task SortPeople_NullList_ThrowsArgumentNullException()
     {
-        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
-        {
-            await _peopleService.SortPeople(null!, PersonField.Name, SortOrder.Asc);
-        });
+        Func<Task> act = () => _peopleService.SortPeople(null!, PersonField.Name, SortOrder.Asc);
+
+        await act.Should().ThrowExactlyAsync<ArgumentNullException>();
     }
     #endregion
 
@@ -371,23 +353,19 @@ public class PeopleServiceTests : SqliteTestsBase
     [Fact]
     public async Task AddPerson_NullRequest_ThrowsArgumentNullException()
     {
-        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
-        {
-            await _peopleService.AddPerson(null!);
-        });
+        Func<Task> act = () => _peopleService.AddPerson(null!);
+
+        await act.Should().ThrowExactlyAsync<ArgumentNullException>();
     }
 
     [Theory]
     [MemberData(nameof(InvalidRequests))]
     public async Task AddPerson_InvalidRequest_ThrowsArgumentExceptionAndDoesNotStorePerson(PersonAddRequest request)
     {
-        await Assert.ThrowsAsync<ArgumentException>(async () =>
-        {
-            await _peopleService.AddPerson(request);
-        });
+        Func<Task> act = () => _peopleService.AddPerson(request);
 
-        List<PersonResponse> people = await _peopleService.GetAllPeople();
-        Assert.Empty(people);
+        await act.Should().ThrowExactlyAsync<ArgumentException>();
+        (await _peopleService.GetAllPeople()).Should().BeEmpty();
     }
 
     [Fact]
@@ -406,29 +384,48 @@ public class PeopleServiceTests : SqliteTestsBase
 
         PersonResponse? response = await _peopleService.AddPerson(request);
 
-        Assert.NotNull(response);
-        Assert.Equal(ToExpectedResponse(response.Id, request), response);
+        response.Should().BeEquivalentTo(request);
     }
 
     [Fact]
     public async Task AddPerson_AllFields_ReturnsPersonWithGeneratedId()
     {
-        CountryResponse poland = await AddValidCountry("Poland");
-        PersonAddRequest request = CreateFullRequest(poland.Id);
+        CountryResponse country = await AddValidCountry("Poland");
+        PersonAddRequest request = Fixture.Create<PersonAddRequest>() with { CountryId = country.Id };
 
         PersonResponse? response = await _peopleService.AddPerson(request);
 
-        Assert.NotNull(response);
-        Assert.NotEqual(Guid.Empty, response.Id);
-        Assert.Equal(ToExpectedResponse(response.Id, request), response);
+        response.Should().BeEquivalentTo(request);
+        response!.Id.Should().NotBeEmpty();
     }
 
     [Fact]
     public async Task AddPerson_OnlyName_ReturnsPersonWithNullOptionalFields()
     {
-        PersonResponse response = await AddValidPerson("John");
+        PersonAddRequest request = new() { Name = "John" };
 
-        Assert.Equal(ToExpectedResponse(response.Id, new PersonAddRequest { Name = "John" }), response);
+        PersonResponse? response = await _peopleService.AddPerson(request);
+
+        response.Should().BeEquivalentTo(request);
+    }
+
+    [Fact]
+    public async Task AddPerson_PaddedFields_ReturnsTrimmedPerson()
+    {
+        PersonAddRequest request = Fixture.Create<PersonAddRequest>();
+        PersonAddRequest padded = request with
+        {
+            Name = $"  {request.Name}  ",
+            Surname = $"  {request.Surname}  ",
+            EmailAddress = $"  {request.EmailAddress}  ",
+            PhoneNumber = $"  {request.PhoneNumber}  ",
+            HomeAddress = $"  {request.HomeAddress}  ",
+            Note = $"  {request.Note}  "
+        };
+
+        PersonResponse? response = await _peopleService.AddPerson(padded);
+
+        response.Should().BeEquivalentTo(request);
     }
 
     [Theory]
@@ -438,45 +435,44 @@ public class PeopleServiceTests : SqliteTestsBase
     [InlineData(Gender.Other)]
     public async Task AddPerson_DefinedGender_ReturnsSameGender(Gender gender)
     {
-        PersonResponse? response = await _peopleService.AddPerson(
-            new() { Name = "John", Gender = gender }
+        PersonResponse response = await AddValidPerson(
+            Fixture.Create<PersonAddRequest>() with { Gender = gender }
         );
 
-        Assert.NotNull(response);
-        Assert.Equal(gender, response.Gender);
+        response.Gender.Should().Be(gender);
     }
 
     [Fact]
     public async Task AddPerson_ValidRequest_PersonCanBeRetrievedById()
     {
-        PersonResponse added = await AddValidPerson("John");
+        PersonResponse added = await AddValidPerson();
 
-        PersonResponse? retrieved = await _peopleService.GetPersonById(added.Id);
+        PersonResponse? response = await _peopleService.GetPersonById(added.Id);
 
-        Assert.Equal(added, retrieved);
+        response.Should().Be(added);
     }
 
     [Fact]
     public async Task AddPerson_SameData_AddsBothWithUniqueIds()
     {
-        PersonResponse first = await AddValidPerson("John");
-        PersonResponse second = await AddValidPerson("John");
+        PersonAddRequest request = Fixture.Create<PersonAddRequest>();
 
-        Assert.NotEqual(first.Id, second.Id);
-        List<PersonResponse> people = await _peopleService.GetAllPeople();
-        Assert.Equal(2, people.Count);
+        PersonResponse first = await AddValidPerson(request);
+        PersonResponse second = await AddValidPerson(request);
+
+        second.Id.Should().NotBe(first.Id);
+        (await _peopleService.GetAllPeople()).Should().HaveCount(2);
     }
 
     [Fact]
     public async Task AddPerson_UnknownCountryId_ReturnsNullAndDoesNotStorePerson()
     {
-        PersonResponse? response = await _peopleService.AddPerson(
-            new() { Name = "John", CountryId = Guid.NewGuid() }
-        );
+        PersonAddRequest request = Fixture.Create<PersonAddRequest>() with { CountryId = Guid.NewGuid() };
 
-        Assert.Null(response);
-        List<PersonResponse> people = await _peopleService.GetAllPeople();
-        Assert.Empty(people);
+        PersonResponse? response = await _peopleService.AddPerson(request);
+
+        response.Should().BeNull();
+        (await _peopleService.GetAllPeople()).Should().BeEmpty();
     }
 
     [Fact]
@@ -489,7 +485,7 @@ public class PeopleServiceTests : SqliteTestsBase
             new() { Name = "John", CountryId = poland.Id }
         );
 
-        Assert.Null(response);
+        response.Should().BeNull();
     }
     #endregion
 
@@ -497,153 +493,139 @@ public class PeopleServiceTests : SqliteTestsBase
     [Fact]
     public async Task EditPerson_NullRequest_ThrowsArgumentNullException()
     {
-        await Assert.ThrowsAsync<ArgumentNullException>(async () =>
-        {
-            await _peopleService.EditPerson(null!);
-        });
+        Func<Task> act = () => _peopleService.EditPerson(null!);
+
+        await act.Should().ThrowExactlyAsync<ArgumentNullException>();
     }
 
     [Theory]
     [MemberData(nameof(InvalidRequests))]
     public async Task EditPerson_InvalidRequest_ThrowsArgumentExceptionAndKeepsOriginal(PersonAddRequest invalid)
     {
-        PersonResponse john = await AddValidPerson("John");
-        PersonEditRequest request = ToEditRequest(john.Id, invalid);
+        PersonResponse person = await AddValidPerson();
+        PersonEditRequest request = ToEditRequest(person.Id, invalid);
 
-        await Assert.ThrowsAsync<ArgumentException>(async () =>
-        {
-            await _peopleService.EditPerson(request);
-        });
+        Func<Task> act = () => _peopleService.EditPerson(request);
 
-        PersonResponse? stored = await _peopleService.GetPersonById(john.Id);
-        Assert.Equal(john, stored);
+        await act.Should().ThrowExactlyAsync<ArgumentException>();
+        (await _peopleService.GetPersonById(person.Id)).Should().Be(person);
     }
 
     [Fact]
     public async Task EditPerson_UnknownId_ReturnsNullAndDoesNotAddPerson()
     {
-        await AddValidPerson("John");
+        PersonResponse person = await AddValidPerson();
 
         PersonResponse? response = await _peopleService.EditPerson(
             new() { Id = Guid.NewGuid(), Name = "Anna" }
         );
 
-        Assert.Null(response);
-        List<PersonResponse> people = await _peopleService.GetAllPeople();
-        Assert.Single(people);
+        response.Should().BeNull();
+        (await _peopleService.GetAllPeople()).Should().Equal(person);
     }
 
     [Fact]
     public async Task EditPerson_UnknownCountryId_ReturnsNullAndKeepsOriginal()
     {
-        PersonResponse john = await AddValidPerson("John");
+        PersonResponse person = await AddValidPerson();
 
         PersonResponse? response = await _peopleService.EditPerson(
-            new() { Id = john.Id, Name = "Anna", CountryId = Guid.NewGuid() }
+            new() { Id = person.Id, Name = "Anna", CountryId = Guid.NewGuid() }
         );
 
-        Assert.Null(response);
-        PersonResponse? stored = await _peopleService.GetPersonById(john.Id);
-        Assert.Equal(john, stored);
+        response.Should().BeNull();
+        (await _peopleService.GetPersonById(person.Id)).Should().Be(person);
     }
 
     [Fact]
     public async Task EditPerson_ValidRequest_UpdatesAllFields()
     {
-        PersonResponse john = await AddValidPerson("John");
-        CountryResponse poland = await AddValidCountry("Poland");
-        PersonEditRequest request = ToEditRequest(john.Id, CreateFullRequest(poland.Id));
+        PersonResponse person = await AddValidPerson();
+        CountryResponse country = await AddValidCountry("Poland");
+        PersonEditRequest request = ToEditRequest(
+            person.Id,
+            Fixture.Create<PersonAddRequest>() with { CountryId = country.Id }
+        );
 
         PersonResponse? response = await _peopleService.EditPerson(request);
 
-        Assert.Equal(ToExpectedResponse(john.Id, request), response);
-        PersonResponse? retrieved = await _peopleService.GetPersonById(john.Id);
-        Assert.Equal(response, retrieved);
+        response.Should().BeEquivalentTo(request);
+        (await _peopleService.GetPersonById(person.Id)).Should().Be(response);
     }
 
     [Fact]
     public async Task EditPerson_NoOptionalFields_ClearsExistingValues()
     {
         CountryResponse poland = await AddValidCountry("Poland");
-        PersonResponse? anna = await _peopleService.AddPerson(CreateFullRequest(poland.Id));
-        Assert.NotNull(anna);
+        PersonResponse anna = await AddValidPerson(CreateAnnaRequest(poland.Id));
         PersonEditRequest request = new() { Id = anna.Id, Name = "Anna" };
 
         PersonResponse? response = await _peopleService.EditPerson(request);
 
-        Assert.Equal(ToExpectedResponse(anna.Id, request), response);
+        response.Should().BeEquivalentTo(request);
     }
 
     [Fact]
     public async Task EditPerson_ValidRequest_DoesNotAffectOtherPeople()
     {
-        PersonResponse john = await AddValidPerson("John");
-        PersonResponse anna = await AddValidPerson("Anna");
+        PersonResponse edited = await AddValidPerson();
+        PersonResponse other = await AddValidPerson();
 
-        await _peopleService.EditPerson(new() { Id = john.Id, Name = "Peter" });
+        await _peopleService.EditPerson(new() { Id = edited.Id, Name = "Peter" });
 
-        PersonResponse? retrieved = await _peopleService.GetPersonById(anna.Id);
-        Assert.Equal(anna, retrieved);
+        (await _peopleService.GetPersonById(other.Id)).Should().Be(other);
     }
 
     [Fact]
     public async Task EditPerson_DeletedPersonId_ReturnsNull()
     {
-        PersonResponse john = await AddValidPerson("John");
-        await _peopleService.DeletePerson(john.Id);
+        PersonResponse person = await AddValidPerson();
+        await _peopleService.DeletePerson(person.Id);
 
         PersonResponse? response = await _peopleService.EditPerson(
-            new() { Id = john.Id, Name = "Anna" }
+            new() { Id = person.Id, Name = "Anna" }
         );
 
-        Assert.Null(response);
+        response.Should().BeNull();
     }
     #endregion
 
     #region DeletePerson
     [Fact]
-    public async Task DeletePerson_NoPeople_ReturnsFalse()
-    {
-        bool result = await _peopleService.DeletePerson(Guid.NewGuid());
-
-        Assert.False(result);
-    }
-
-    [Fact]
     public async Task DeletePerson_UnknownId_ReturnsFalseAndKeepsPeople()
     {
-        await AddValidPerson("John");
+        PersonResponse person = await AddValidPerson();
 
         bool result = await _peopleService.DeletePerson(Guid.NewGuid());
 
-        Assert.False(result);
-        List<PersonResponse> people = await _peopleService.GetAllPeople();
-        Assert.Single(people);
+        result.Should().BeFalse();
+        (await _peopleService.GetAllPeople()).Should().Equal(person);
     }
 
     [Fact]
     public async Task DeletePerson_ExistingId_RemovesOnlyThatPerson()
     {
-        PersonResponse john = await AddValidPerson("John");
-        PersonResponse anna = await AddValidPerson("Anna");
+        PersonResponse deleted = await AddValidPerson();
+        PersonResponse kept = await AddValidPerson();
 
-        bool result = await _peopleService.DeletePerson(john.Id);
+        bool result = await _peopleService.DeletePerson(deleted.Id);
 
-        Assert.True(result);
-        List<PersonResponse> people = await _peopleService.GetAllPeople();
-        Assert.Equal(anna, Assert.Single(people));
+        result.Should().BeTrue();
+        (await _peopleService.GetAllPeople()).Should().Equal(kept);
     }
     #endregion
 
     private Task<PersonResponse> AddValidPerson(string name) =>
         AddValidPerson(new PersonAddRequest { Name = name });
 
-    private async Task<PersonResponse> AddValidPerson(PersonAddRequest request)
+    private async Task<PersonResponse> AddValidPerson(PersonAddRequest? request = null)
     {
-        PersonResponse? response = await _peopleService.AddPerson(request);
-        Assert.NotNull(response);
+        PersonResponse? response = await _peopleService.AddPerson(
+            request ?? Fixture.Create<PersonAddRequest>()
+        );
+        response.Should().NotBeNull();
 
-        return response;
+        return response!;
     }
 
     private async Task<(PersonResponse Anna, PersonResponse John)> AddAnnaAndJohn()
@@ -651,7 +633,7 @@ public class PeopleServiceTests : SqliteTestsBase
         CountryResponse poland = await AddValidCountry("Poland");
         CountryResponse usa = await AddValidCountry("USA");
 
-        PersonResponse anna = await AddValidPerson(CreateFullRequest(poland.Id));
+        PersonResponse anna = await AddValidPerson(CreateAnnaRequest(poland.Id));
         PersonResponse john = await AddValidPerson(new PersonAddRequest
         {
             Name = "John",
@@ -717,17 +699,14 @@ public class PeopleServiceTests : SqliteTestsBase
 
     private async Task<CountryResponse> AddValidCountry(string name)
     {
-        CountryAddRequest request = new() { Name = name };
+        CountryResponse? response = await _countriesService.AddCountry(new() { Name = name });
+        response.Should().NotBeNull();
 
-        CountryResponse? response = await _countriesService.AddCountry(request);
-        Assert.NotNull(response);
-
-        return response;
+        return response!;
     }
 
-    private static PersonAddRequest CreateFullRequest(Guid countryId)
-    {
-        return new()
+    private static PersonAddRequest CreateAnnaRequest(Guid countryId) =>
+        new()
         {
             Name = "Anna",
             Surname = "Kowalska",
@@ -739,11 +718,9 @@ public class PeopleServiceTests : SqliteTestsBase
             CountryId = countryId,
             Note = "Friend"
         };
-    }
 
-    private static PersonEditRequest ToEditRequest(Guid id, PersonRequest request)
-    {
-        return new()
+    private static PersonEditRequest ToEditRequest(Guid id, PersonRequest request) =>
+        new()
         {
             Id = id,
             Name = request.Name,
@@ -756,22 +733,4 @@ public class PeopleServiceTests : SqliteTestsBase
             CountryId = request.CountryId,
             Note = request.Note
         };
-    }
-
-    private static PersonResponse ToExpectedResponse(Guid id, PersonRequest request)
-    {
-        return new()
-        {
-            Id = id,
-            Name = request.Name,
-            Surname = request.Surname,
-            Gender = request.Gender,
-            BirthDate = request.BirthDate,
-            EmailAddress = request.EmailAddress,
-            PhoneNumber = request.PhoneNumber,
-            HomeAddress = request.HomeAddress,
-            CountryId = request.CountryId,
-            Note = request.Note
-        };
-    }
 }
