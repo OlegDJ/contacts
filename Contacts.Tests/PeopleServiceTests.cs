@@ -601,20 +601,6 @@ public class PeopleServiceTests
     }
     #endregion
 
-    #region ClearCountryReferences
-    
-    [Fact]
-    public async Task ClearCountryReferences_ExistingId_ClearsOnlyMatchingPeople()
-    {
-        (PersonResponse anna, PersonResponse john) = await AddAnnaAndJohn();
-
-        await _peopleService.ClearCountryReferences(anna.CountryId!.Value);
-
-        Assert.Equal(anna with { CountryId = null }, await _peopleService.GetPersonById(anna.Id));
-        Assert.Equal(john, await _peopleService.GetPersonById(john.Id));
-    }
-    #endregion
-
     private Task<PersonResponse> AddValidPerson(string name) =>
         AddValidPerson(new PersonAddRequest { Name = name });
 

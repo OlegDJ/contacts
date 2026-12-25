@@ -6,13 +6,8 @@ using Contacts.WebApp.ViewModels.Admin;
 namespace Contacts.WebApp.Controllers;
 
 [Route("[controller]")]
-public class AdminController(
-    IPeopleService peopleService,
-    ICountriesService countriesService
-) : Controller
+public class AdminController(ICountriesService countriesService) : Controller
 {
-    private readonly IPeopleService _peopleService = peopleService;
-
     private readonly ICountriesService _countriesService = countriesService;
 
     public async Task<IActionResult> Index()
@@ -101,8 +96,6 @@ public class AdminController(
 
         if (!isDeleted)
             return BadRequest("Failed.\nCould not delete entry.");
-
-        await _peopleService.ClearCountryReferences(id);
 
         return RedirectToAction(nameof(Index));
     }

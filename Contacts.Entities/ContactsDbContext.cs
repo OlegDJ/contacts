@@ -22,6 +22,12 @@ public class ContactsDbContext(DbContextOptions options) : DbContext(options)
         modelBuilder.Entity<Person>().Property(p => p.Gender).IsUnicode(false);
         modelBuilder.Entity<Person>().Property(p => p.PhoneNumber).IsUnicode(false);
 
+        modelBuilder.Entity<Person>()
+            .HasOne<Country>()
+            .WithMany()
+            .HasForeignKey(p => p.CountryId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         List<Country> country = JsonParser.GetCountry();
         foreach (Country entry in country)
             modelBuilder.Entity<Country>().HasData(entry);
@@ -29,6 +35,5 @@ public class ContactsDbContext(DbContextOptions options) : DbContext(options)
         List<Person> person = JsonParser.GetPerson();
         foreach (Person entry in person)
             modelBuilder.Entity<Person>().HasData(entry);
-
     }
 }

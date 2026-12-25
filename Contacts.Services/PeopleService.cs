@@ -145,13 +145,4 @@ public class PeopleService(
 
         return true;
     }
-
-    public async Task ClearCountryReferences(Guid countryId)
-    {
-        await _db.Person
-            .Where(p => p.CountryId == countryId)
-            .ForEachAsync(p => p.CountryId = null);
-
-        await _db.SaveChangesAsync();
-    }
 }

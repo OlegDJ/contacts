@@ -16,7 +16,7 @@ partial class ContactsDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225113543_UseVarcharColumns";
+    public override string LastMigrationId => "20261225211143_AddForeignKey";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -141,6 +141,8 @@ partial class ContactsDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(100)");
 
                 b.HasKey("Id");
+
+                b.HasIndex("CountryId");
 
                 b.ToTable("person");
 
@@ -1346,6 +1348,14 @@ partial class ContactsDbContextModelSnapshot : ModelSnapshot
                         Name = "Harri",
                         PhoneNumber = "5129044165"
                     });
+            });
+
+        modelBuilder.Entity("Contacts.Entities.Person", b =>
+            {
+                b.HasOne("Contacts.Entities.Country", null)
+                    .WithMany()
+                    .HasForeignKey("CountryId")
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 #pragma warning restore 612, 618
     }
