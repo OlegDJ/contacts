@@ -9,20 +9,21 @@
 
 	<ItemGroup>
 		<PackageReference Include="coverlet.collector" Version="10.1.1">
-		  <PrivateAssets>all</PrivateAssets>
-		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
-		<PackageReference Include="Moq" Version="4.21.0" />
 		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
-		  <PrivateAssets>all</PrivateAssets>
-		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="xunit.v3" Version="4.0.4" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\Contacts.Dtos\Contacts.Dtos.csproj" />
+		<ProjectReference Include="..\Contacts.Entities\Contacts.Entities.csproj" />
 		<ProjectReference Include="..\Contacts.ServiceContracts\Contacts.ServiceContracts.csproj" />
 		<ProjectReference Include="..\Contacts.Services\Contacts.Services.csproj" />
 	</ItemGroup>

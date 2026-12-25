@@ -28,6 +28,11 @@ public class ContactsDbContext(DbContextOptions options) : DbContext(options)
             .HasForeignKey(p => p.CountryId)
             .OnDelete(DeleteBehavior.SetNull);
 
+        SeedMockData(modelBuilder);
+    }
+
+    protected virtual void SeedMockData(ModelBuilder modelBuilder)
+    {
         List<Country> country = JsonParser.GetCountry();
         foreach (Country entry in country)
             modelBuilder.Entity<Country>().HasData(entry);

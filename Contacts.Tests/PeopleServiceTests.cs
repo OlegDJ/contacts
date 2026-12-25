@@ -1,6 +1,5 @@
 ﻿// This file was written with the assistance of an AI model.
 
-using Microsoft.EntityFrameworkCore;
 using Contacts.Services;
 using Contacts.ServiceContracts;
 using Contacts.Entities;
@@ -10,15 +9,17 @@ using Contacts.Dtos.Enums;
 
 namespace Contacts.Tests;
 
-public class PeopleServiceTests
+public class PeopleServiceTests : SqliteTestsBase
 {
+#pragma warning disable CA1859
     private readonly ICountriesService _countriesService;
 
     private readonly IPeopleService _peopleService;
+#pragma warning restore CA1859
 
     public PeopleServiceTests()
     {
-        ContactsDbContext db = new(new DbContextOptionsBuilder<ContactsDbContext>().Options);
+        ContactsDbContext db = CreateContext();
         
         _countriesService = new CountriesService(db);
         
@@ -54,6 +55,38 @@ public class PeopleServiceTests
         { PersonField.Country, ["Bob", "Carl", "Anna"] },
         { PersonField.Note, ["Bob", "Carl", "Anna"] }
     };
+
+
+    #region Database
+    [Fact]
+    public async Task EditPerson_ValidRequest_ChangesAreSavedToDatabase()
+    {
+        PersonResponse john = await AddValidPerson("John");
+
+        await _peopleService.EditPerson(new() { Id = john.Id, Name = "Peter" });
+
+        using ContactsDbContext db = CreateContext();
+        Person? stored = await db.Person.FindAsync([john.Id], TestContext.Current.CancellationToken);
+
+        Assert.NotNull(stored);
+        Assert.Equal("Peter", stored.Name);
+    }
+
+    [Fact]
+    public async Task DeleteCountry_AssignedToPerson_ClearsPersonCountryId()
+    {
+        CountryResponse poland = await AddValidCountry("Poland");
+        PersonResponse anna = await AddValidPerson(CreateFullRequest(poland.Id));
+
+        await _countriesService.DeleteCountry(poland.Id);
+
+        using ContactsDbContext db = CreateContext();
+        Person? stored = await db.Person.FindAsync([anna.Id], TestContext.Current.CancellationToken);
+
+        Assert.NotNull(stored);
+        Assert.Null(stored.CountryId);
+    }
+    #endregion
 
     #region GetPersonById
     [Fact]
@@ -147,9 +180,10 @@ public class PeopleServiceTests
         (PersonResponse anna, PersonResponse john) = await AddAnnaAndJohn();
 
         List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Name, "n");
-
-        List<PersonResponse> expected = [anna, john];
-        Assert.Equal(expected, response);
+        
+        Assert.Equal(2, response.Count);
+        Assert.Contains(anna, response);
+        Assert.Contains(john, response);
     }
 
     [Fact]

@@ -1,6 +1,5 @@
 ﻿// This file was written with the assistance of an AI model.
 
-using Microsoft.EntityFrameworkCore;
 using Contacts.Services;
 using Contacts.ServiceContracts;
 using Contacts.Entities;
@@ -8,13 +7,15 @@ using Contacts.Dtos.Countries;
 
 namespace Contacts.Tests;
 
-public class CountriesServiceTests
+public class CountriesServiceTests : SqliteTestsBase
 {
+#pragma warning disable CA1859
     private readonly ICountriesService _countriesService;
+#pragma warning restore CA1859
 
     public CountriesServiceTests()
     {
-        ContactsDbContext db = new(new DbContextOptionsBuilder<ContactsDbContext>().Options);
+        ContactsDbContext db = CreateContext();
         _countriesService = new CountriesService(db);
     }
 
@@ -85,6 +86,18 @@ public class CountriesServiceTests
     #endregion
 
     #region AddCountry
+    [Fact]
+    public async Task AddCountry_ValidRequest_CountryIsSavedToDatabase()
+    {
+        CountryResponse added = await AddValidCountry("USA", "+1");
+
+        using ContactsDbContext db = CreateContext();
+        Country? stored = await db.Country.FindAsync([added.Id], TestContext.Current.CancellationToken);
+
+        Assert.NotNull(stored);
+        Assert.Equal("USA", stored.Name);
+    }
+
     [Fact]
     public async Task AddCountry_NullRequest_ThrowsArgumentNullException()
     {
