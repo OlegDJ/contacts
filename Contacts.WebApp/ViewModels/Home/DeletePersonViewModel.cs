@@ -4,7 +4,7 @@ using Contacts.Dtos.Countries;
 namespace Contacts.WebApp.ViewModels.Home;
 
 /// <param name="Person">
-/// Response carrying person's display-only information.
+/// Response carrying the person's display-only information.
 /// </param>
 /// <param name="Country">
 /// Country entry connected to the person, carrying information to display.

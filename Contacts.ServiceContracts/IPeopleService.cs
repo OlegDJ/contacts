@@ -18,7 +18,7 @@ public interface IPeopleService
     );
 
     /// <param name="people">
-    /// List of PersonResponse to sort. This original instance is not modified.
+    /// List of PersonResponse to sort. The original instance is not modified.
     /// </param>
     /// <returns>
     /// New, sorted list of PersonResponse if succeeded; otherwise, empty list.

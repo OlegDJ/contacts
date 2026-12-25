@@ -1,5 +1,9 @@
-﻿using Contacts.Services;
+﻿// This file was written with the assistance of an AI model.
+
+using Microsoft.EntityFrameworkCore;
+using Contacts.Services;
 using Contacts.ServiceContracts;
+using Contacts.Entities;
 using Contacts.Dtos.People;
 using Contacts.Dtos.Countries;
 using Contacts.Dtos.Enums;
@@ -14,8 +18,11 @@ public class PeopleServiceTests
 
     public PeopleServiceTests()
     {
-        _countriesService = new CountriesService(false);
-        _peopleService = new PeopleService(_countriesService, false);
+        ContactsDbContext db = new(new DbContextOptionsBuilder<ContactsDbContext>().Options);
+        
+        _countriesService = new CountriesService(db);
+        
+        _peopleService = new PeopleService(db, _countriesService);
     }
 
     public static TheoryData<PersonAddRequest> InvalidRequests =>

@@ -2,7 +2,7 @@
 
 /// <summary>
 /// Contains dictionaries of enums and their
-/// display names used both in services and web app.
+/// display names used both in services and the web app.
 /// </summary>
 public static class DisplayEnums
 {

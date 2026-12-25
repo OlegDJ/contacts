@@ -14,6 +14,7 @@ public class HomeController(
 ) : Controller
 {
     private readonly IPeopleService _peopleService = peopleService;
+
     private readonly ICountriesService _countriesService = countriesService;
 
     public async Task<IActionResult> Index(
@@ -133,9 +134,10 @@ public class HomeController(
     }
 
     [HttpPost("delete-person")]
-    public async Task<IActionResult> DeletePerson([FromForm] PersonResponse person)
+    [ActionName(nameof(DeletePerson))]
+    public async Task<IActionResult> DeletePersonPost(Guid id)
     {
-        bool isDeleted = await _peopleService.DeletePerson(person.Id);
+        bool isDeleted = await _peopleService.DeletePerson(id);
 
         if (!isDeleted)
             return BadRequest("Failed.\nCould not delete entry.");

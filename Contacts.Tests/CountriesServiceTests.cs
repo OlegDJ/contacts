@@ -1,5 +1,9 @@
-﻿using Contacts.Services;
+﻿// This file was written with the assistance of an AI model.
+
+using Microsoft.EntityFrameworkCore;
+using Contacts.Services;
 using Contacts.ServiceContracts;
+using Contacts.Entities;
 using Contacts.Dtos.Countries;
 
 namespace Contacts.Tests;
@@ -10,7 +14,8 @@ public class CountriesServiceTests
 
     public CountriesServiceTests()
     {
-        _countriesService = new CountriesService(false);
+        ContactsDbContext db = new(new DbContextOptionsBuilder<ContactsDbContext>().Options);
+        _countriesService = new CountriesService(db);
     }
 
     #region GetCountryById

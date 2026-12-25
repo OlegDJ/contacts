@@ -13,12 +13,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<None Include="MockData\*.json" CopyToOutputDirectory="PreserveNewest" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<Content Remove="MockData\person.json" />
-		<Content Remove="MockData\country.json" />
+		<Content Update="MockData\*.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 	<ItemGroup>

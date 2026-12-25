@@ -35,7 +35,8 @@ public class PeopleService(
         if (string.IsNullOrEmpty(filterTerm)) return [];
 
         List<PersonResponse> people = await GetAllPeople();
-        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        List<CountryResponse> countries = filterField == PersonField.Country ?
+            await _countriesService.GetAllCountries() : [];
 
         bool matches(string? field) =>
             field?.Contains(filterTerm, StringComparison.OrdinalIgnoreCase) == true;
@@ -66,7 +67,8 @@ public class PeopleService(
         SortOrder sortOrder
     )
     {
-        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        List<CountryResponse> countries = sortField == PersonField.Country ?
+            await _countriesService.GetAllCountries() : [];
 
         List<PersonResponse> sorted(Func<PersonResponse, string?> keySelector) => sortOrder switch
         {
