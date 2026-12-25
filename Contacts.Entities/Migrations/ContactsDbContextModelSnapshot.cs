@@ -16,7 +16,7 @@ partial class ContactsDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224165416_Initial";
+    public override string LastMigrationId => "20261225113543_UseVarcharColumns";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -40,7 +40,8 @@ partial class ContactsDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("PhoneCode")
                     .HasMaxLength(5)
-                    .HasColumnType("nvarchar(5)");
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(5)");
 
                 b.HasKey("Id");
 
@@ -114,7 +115,8 @@ partial class ContactsDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Gender")
                     .HasMaxLength(20)
-                    .HasColumnType("nvarchar(20)");
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(20)");
 
                 b.Property<string>("HomeAddress")
                     .HasMaxLength(200)
@@ -131,7 +133,8 @@ partial class ContactsDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("PhoneNumber")
                     .HasMaxLength(20)
-                    .HasColumnType("nvarchar(20)");
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(20)");
 
                 b.Property<string>("Surname")
                     .HasMaxLength(100)
