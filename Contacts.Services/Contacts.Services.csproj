@@ -7,9 +7,9 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Contacts.Dtos\Contacts.Dtos.csproj" />
 		<ProjectReference Include="..\Contacts.Entities\Contacts.Entities.csproj" />
 		<ProjectReference Include="..\Contacts.ServiceContracts\Contacts.ServiceContracts.csproj" />
+		<ProjectReference Include="..\Contacts.Dtos\Contacts.Dtos.csproj" />
 	</ItemGroup>
 
 </Project>

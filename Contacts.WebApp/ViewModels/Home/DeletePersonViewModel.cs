@@ -9,4 +9,7 @@ namespace Contacts.WebApp.ViewModels.Home;
 /// <param name="Country">
 /// Country entry connected to the person, carrying information to display.
 /// </param>
-public record DeletePersonViewModel(PersonResponse Person, CountryResponse? Country);
+public record DeletePersonViewModel(
+    PersonResponse Person,
+    CountryResponse? Country
+);

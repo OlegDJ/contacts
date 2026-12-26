@@ -2,24 +2,22 @@
 
 using AutoFixture;
 using FluentAssertions;
+using Contacts.Entities;
 using Contacts.Services;
 using Contacts.ServiceContracts;
-using Contacts.Entities;
 using Contacts.Dtos.Countries;
+using Contacts.Tests.Database;
 
-namespace Contacts.Tests;
+namespace Contacts.Tests.Services;
 
-public class CountriesServiceTests : SqliteTestsBase
+public class CountriesServiceTests : TestsBase
 {
 #pragma warning disable CA1859
     private readonly ICountriesService _countriesService;
 #pragma warning restore CA1859
 
-    public CountriesServiceTests()
-    {
-        ContactsDbContext db = CreateContext();
-        _countriesService = new CountriesService(db);
-    }
+    public CountriesServiceTests() =>
+        _countriesService = new CountriesService(CreateContext());
 
     public static TheoryData<CountryAddRequest> InvalidRequests =>
     [

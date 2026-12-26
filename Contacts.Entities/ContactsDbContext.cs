@@ -5,9 +5,9 @@ namespace Contacts.Entities;
 
 public class ContactsDbContext(DbContextOptions options) : DbContext(options)
 {
-    public DbSet<Person> Person { get; set; }
+    public virtual DbSet<Person> Person { get; set; }
     
-    public DbSet<Country> Country { get; set; }
+    public virtual DbSet<Country> Country { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

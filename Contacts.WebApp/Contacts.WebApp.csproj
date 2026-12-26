@@ -5,18 +5,18 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 	</PropertyGroup>
-
-	<ItemGroup>
-		<ProjectReference Include="..\Contacts.Dtos\Contacts.Dtos.csproj" />
-		<ProjectReference Include="..\Contacts.ServiceContracts\Contacts.ServiceContracts.csproj" />
-		<ProjectReference Include="..\Contacts.Services\Contacts.Services.csproj" />
-	</ItemGroup>
-
+	
 	<ItemGroup>
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
+	</ItemGroup>
+	
+	<ItemGroup>
+		<ProjectReference Include="..\Contacts.Services\Contacts.Services.csproj" />
+		<ProjectReference Include="..\Contacts.ServiceContracts\Contacts.ServiceContracts.csproj" />
+		<ProjectReference Include="..\Contacts.Dtos\Contacts.Dtos.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

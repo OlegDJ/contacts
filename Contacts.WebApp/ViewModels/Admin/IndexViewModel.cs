@@ -2,6 +2,4 @@
 
 namespace Contacts.WebApp.ViewModels.Admin;
 
-public record IndexViewModel(
-    List<CountryResponse> Countries
-);
+public record IndexViewModel(List<CountryResponse> Countries);

@@ -2,16 +2,17 @@
 
 using AutoFixture;
 using FluentAssertions;
+using Contacts.Entities;
 using Contacts.Services;
 using Contacts.ServiceContracts;
-using Contacts.Entities;
 using Contacts.Dtos.People;
 using Contacts.Dtos.Countries;
 using Contacts.Dtos.Enums;
+using Contacts.Tests.Database;
 
-namespace Contacts.Tests;
+namespace Contacts.Tests.Services;
 
-public class PeopleServiceTests : SqliteTestsBase
+public class PeopleServiceTests : TestsBase
 {
 #pragma warning disable CA1859
     private readonly ICountriesService _countriesService;
@@ -58,7 +59,7 @@ public class PeopleServiceTests : SqliteTestsBase
         { PersonField.Note, ["Bob", "Carl", "Anna"] }
     };
 
-    #region Database
+    #region Test Database
     [Fact]
     public async Task EditPerson_ValidRequest_ChangesAreSavedToDatabase()
     {
@@ -107,10 +108,12 @@ public class PeopleServiceTests : SqliteTestsBase
         response.Should().Be(person);
     }
 
-    [Fact]
-    public async Task GetPersonById_InvalidStoredGender_ThrowsInvalidOperationException()
+    [Theory]
+    [InlineData("Unknown")]
+    [InlineData("99")]
+    public async Task GetPersonById_InvalidStoredGender_ThrowsInvalidOperationException(string gender)
     {
-        Person person = new() { Id = Guid.NewGuid(), Name = "John", Gender = "Unknown" };
+        Person person = new() { Id = Guid.NewGuid(), Name = "John", Gender = gender };
         using ContactsDbContext db = CreateContext();
         db.Person.Add(person);
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);

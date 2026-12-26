@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Contacts.Entities;
 using Contacts.Services.Extensions;
 using Contacts.ServiceContracts;
-using Contacts.Entities;
 using Contacts.Dtos.People;
 using Contacts.Dtos.Countries;
 using Contacts.Dtos.Enums;

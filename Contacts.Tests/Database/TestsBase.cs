@@ -5,15 +5,15 @@ using Microsoft.Data.Sqlite;
 using AutoFixture;
 using Contacts.Entities;
 
-namespace Contacts.Tests;
+namespace Contacts.Tests.Database;
 
-public abstract class SqliteTestsBase : IDisposable
+public abstract class TestsBase : IDisposable
 {
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
     private readonly DbContextOptions<ContactsDbContext> _options;
 
-    protected SqliteTestsBase()
+    protected TestsBase()
     {
         _connection.Open();
 
@@ -25,11 +25,13 @@ public abstract class SqliteTestsBase : IDisposable
         db.Database.EnsureCreated();
     }
 
-    protected IFixture Fixture { get; } = new Fixture().Customize(new MockDataCustomization());
+    protected IFixture Fixture { get; } = new Fixture().Customize(new TestDataCustomization());
 
     protected ContactsDbContext CreateContext() => new TestContactsDbContext(_options);
 
-    /// <returns>Entity read through a new context, bypassing the services' tracked data.</returns>
+    /// <returns>
+    /// Entity read through a new context, bypassing the services' tracked data.
+    /// </returns>
     protected async Task<TEntity?> FindStored<TEntity>(Guid id) where TEntity : class
     {
         using ContactsDbContext db = CreateContext();

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Contacts.Entities;
 using Contacts.Services;
 using Contacts.ServiceContracts;
-using Contacts.Entities;
 
 var builder = WebApplication.CreateBuilder(args);
 
