@@ -6,7 +6,7 @@ using Contacts.Entities;
 using Contacts.Services;
 using Contacts.ServiceContracts;
 using Contacts.Dtos.Countries;
-using Contacts.Tests.Database;
+using Contacts.Tests.DataAccess;
 
 namespace Contacts.Tests.Services;
 

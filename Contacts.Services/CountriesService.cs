@@ -1,9 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Contacts.Entities;
-using Contacts.Services.Extensions;
-using Contacts.ServiceContracts;
+using Microsoft.EntityFrameworkCore.Storage;
+using Contacts.DataAccess;
+using Contacts.DataAccess.MockData;
 using Contacts.Dtos.Countries;
 using Contacts.Dtos.Validation;
+using Contacts.Entities;
+using Contacts.ServiceContracts;
+using Contacts.Services.Extensions;
 
 namespace Contacts.Services;
 
@@ -72,5 +75,18 @@ public class CountriesService(ContactsDbContext db) : ICountriesService
         await _db.SaveChangesAsync();
 
         return true;
+    }
+
+    public async Task ResetMockData()
+    {
+        using IDbContextTransaction transaction = await _db.Database.BeginTransactionAsync();
+
+        await _db.Country.ExecuteDeleteAsync();
+
+        _db.Country.AddRange(JsonParser.GetCountry());
+
+        await _db.SaveChangesAsync();
+
+        await transaction.CommitAsync();
     }
 }

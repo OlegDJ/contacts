@@ -24,6 +24,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\Contacts.DataAccess\Contacts.DataAccess.csproj" />
 		<ProjectReference Include="..\Contacts.Entities\Contacts.Entities.csproj" />
 		<ProjectReference Include="..\Contacts.Services\Contacts.Services.csproj" />
 		<ProjectReference Include="..\Contacts.ServiceContracts\Contacts.ServiceContracts.csproj" />

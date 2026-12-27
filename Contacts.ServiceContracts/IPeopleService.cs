@@ -37,4 +37,6 @@ public interface IPeopleService
 
     /// <returns>True if the person was deleted; false if not found.</returns>
     Task<bool> DeletePerson(Guid id);
+
+    Task ResetMockData();
 }

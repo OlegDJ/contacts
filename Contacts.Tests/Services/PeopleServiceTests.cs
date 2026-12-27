@@ -2,13 +2,14 @@
 
 using AutoFixture;
 using FluentAssertions;
+using Contacts.DataAccess;
 using Contacts.Entities;
 using Contacts.Services;
 using Contacts.ServiceContracts;
 using Contacts.Dtos.People;
 using Contacts.Dtos.Countries;
 using Contacts.Dtos.Enums;
-using Contacts.Tests.Database;
+using Contacts.Tests.DataAccess;
 
 namespace Contacts.Tests.Services;
 
@@ -24,7 +25,7 @@ public class PeopleServiceTests : TestsBase
     {
         ContactsDbContext db = CreateContext();
 
-        _countriesService = new CountriesService(db);
+        _countriesService = new CountriesService(CreateContext());
 
         _peopleService = new PeopleService(db, _countriesService);
     }

@@ -1,4 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using Contacts.DataAccess;
+using Contacts.DataAccess.MockData;
 using Contacts.Entities;
 using Contacts.Services.Extensions;
 using Contacts.ServiceContracts;
@@ -144,5 +147,18 @@ public class PeopleService(
         await _db.SaveChangesAsync();
 
         return true;
+    }
+
+    public async Task ResetMockData()
+    {
+        using IDbContextTransaction transaction = await _db.Database.BeginTransactionAsync();
+
+        await _db.Person.ExecuteDeleteAsync();
+
+        _db.Person.AddRange(JsonParser.GetPerson());
+
+        await _db.SaveChangesAsync();
+
+        await transaction.CommitAsync();
     }
 }

@@ -3,9 +3,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
 using AutoFixture;
-using Contacts.Entities;
+using Contacts.DataAccess;
 
-namespace Contacts.Tests.Database;
+namespace Contacts.Tests.DataAccess;
 
 public abstract class TestsBase : IDisposable
 {
@@ -25,9 +25,9 @@ public abstract class TestsBase : IDisposable
         db.Database.EnsureCreated();
     }
 
-    protected IFixture Fixture { get; } = new Fixture().Customize(new TestDataCustomization());
+    protected IFixture Fixture { get; } = new Fixture().Customize(new FakeDataCustomization());
 
-    protected ContactsDbContext CreateContext() => new TestContactsDbContext(_options);
+    protected ContactsDbContext CreateContext() => new FakeContactsDbContext(_options);
 
     /// <returns>
     /// Entity read through a new context, bypassing the services' tracked data.

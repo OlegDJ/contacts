@@ -1,12 +1,12 @@
 ﻿// This file was written with the assistance of an AI model.
 
 using Microsoft.EntityFrameworkCore;
-using Contacts.Entities;
+using Contacts.DataAccess;
 
-namespace Contacts.Tests.Database;
+namespace Contacts.Tests.DataAccess;
 
 /// <summary>Excludes mock data seeding from contacts DB context.</summary>
-public class TestContactsDbContext(DbContextOptions options) : ContactsDbContext(options)
+public class FakeContactsDbContext(DbContextOptions options) : ContactsDbContext(options)
 {
     protected override void SeedMockData(ModelBuilder modelBuilder) { }
 }

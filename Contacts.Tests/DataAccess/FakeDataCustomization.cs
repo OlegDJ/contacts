@@ -4,9 +4,9 @@ using AutoFixture;
 using Contacts.Dtos.People;
 using Contacts.Dtos.Countries;
 
-namespace Contacts.Tests.Database;
+namespace Contacts.Tests.DataAccess;
 
-public class TestDataCustomization : ICustomization
+public class FakeDataCustomization : ICustomization
 {
     public void Customize(IFixture fixture)
     {

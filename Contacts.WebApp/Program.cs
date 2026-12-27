@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Contacts.Entities;
+using Contacts.DataAccess;
 using Contacts.Services;
 using Contacts.ServiceContracts;
 

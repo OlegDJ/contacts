@@ -14,13 +14,10 @@
 	</ItemGroup>
 	
 	<ItemGroup>
+		<ProjectReference Include="..\Contacts.DataAccess\Contacts.DataAccess.csproj" />
 		<ProjectReference Include="..\Contacts.Services\Contacts.Services.csproj" />
 		<ProjectReference Include="..\Contacts.ServiceContracts\Contacts.ServiceContracts.csproj" />
 		<ProjectReference Include="..\Contacts.Dtos\Contacts.Dtos.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<Content Update="MockData\*.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 </Project>

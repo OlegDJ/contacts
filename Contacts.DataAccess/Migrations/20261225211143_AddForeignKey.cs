@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Contacts.Entities.Migrations;
+namespace Contacts.DataAccess.Migrations;
 
 /// <inheritdoc />
 public partial class _20261225211143_AddForeignKey : Migration

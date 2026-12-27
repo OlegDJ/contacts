@@ -1,7 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Contacts.Entities.MockData;
+using Contacts.Entities;
+using Contacts.DataAccess.MockData;
 
-namespace Contacts.Entities;
+namespace Contacts.DataAccess;
 
 public class ContactsDbContext(DbContextOptions options) : DbContext(options)
 {

@@ -16,4 +16,6 @@ public interface ICountriesService
 
     /// <returns>True if the country was deleted; false if not found.</returns>
     Task<bool> DeleteCountry(Guid id);
+
+    Task ResetMockData();
 }

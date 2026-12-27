@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace Contacts.Entities.Migrations;
+namespace Contacts.DataAccess.Migrations;
 
 /// <inheritdoc />
 public partial class _20261224165416_Initial : Migration

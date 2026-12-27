@@ -8,7 +8,7 @@ public class Country
     public Guid Id { get; set; }
 
     [MaxLength(100)]
-    public string Name { get; set; } = string.Empty;
+    public required string Name { get; set; }
 
     [MaxLength(5)]
     public string? PhoneCode { get; set; }

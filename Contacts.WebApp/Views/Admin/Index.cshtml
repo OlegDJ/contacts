@@ -1,4 +1,5 @@
-﻿@model IndexViewModel
+﻿@inject IWebHostEnvironment Environment
+@model IndexViewModel
 
 @{
     ViewBag.Title = "Admin";
@@ -9,6 +10,13 @@
     should not be accessed via the main pages.</p>
 
 <a asp-controller="Admin" asp-action="AddCountry">Add Country</a>
+
+@if (Environment.IsDevelopment())
+{
+    <form asp-controller="Admin" asp-action="ResetMockData" method="post">
+        <button type="submit">Reset Mock Data</button>
+    </form>
+}
 
 <table>
     <thead>

@@ -1,14 +1,22 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Contacts.Dtos.Countries;
 using Contacts.ServiceContracts;
-using Contacts.Dtos.Countries;
 using Contacts.WebApp.ViewModels.Admin;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Contacts.WebApp.Controllers;
 
 [Route("[controller]")]
-public class AdminController(ICountriesService countriesService) : Controller
+public class AdminController(
+    IPeopleService peopleService,
+    ICountriesService countriesService,
+    IWebHostEnvironment environment
+) : Controller
 {
+    private readonly IPeopleService _peopleService = peopleService;
+
     private readonly ICountriesService _countriesService = countriesService;
+
+    private readonly IWebHostEnvironment _environment = environment;
 
     public async Task<IActionResult> Index()
     {
@@ -96,6 +104,18 @@ public class AdminController(ICountriesService countriesService) : Controller
 
         if (!isDeleted)
             return BadRequest("Failed.\nCould not delete entry.");
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost("reset-mock-data")]
+    public async Task<IActionResult> ResetMockData()
+    {
+        if (!_environment.IsDevelopment())
+            return NotFound();
+
+        await _countriesService.ResetMockData();
+        await _peopleService.ResetMockData();
 
         return RedirectToAction(nameof(Index));
     }

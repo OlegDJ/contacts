@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
+using Contacts.Entities;
 
-namespace Contacts.Entities.MockData;
+namespace Contacts.DataAccess.MockData;
 
 public static class JsonParser
 {
