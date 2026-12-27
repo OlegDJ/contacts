@@ -1,37 +1,44 @@
-﻿using Contacts.Services.Extensions;
-using Contacts.Services.Parsing;
-using Contacts.ServiceContracts;
-using Contacts.Entities;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using Contacts.DataAccess;
+using Contacts.DataAccess.MockData;
 using Contacts.Dtos.Countries;
 using Contacts.Dtos.Validation;
+using Contacts.Entities;
+using Contacts.ServiceContracts;
+using Contacts.Services.Extensions;
 
 namespace Contacts.Services;
 
-public class CountriesService(bool loadMockData = true) : ICountriesService
+public class CountriesService(ContactsDbContext db) : ICountriesService
 {
-    private const string MOCK_DATA_FILE_PATH = "./MockData/countries.json";
+    private readonly ContactsDbContext _db = db;
 
-    private readonly List<Country> _countries = loadMockData ?
-        JsonParser.FileToList<Country>(MOCK_DATA_FILE_PATH) : [];
-
-    public async Task<CountryResponse?> GetCountryById(Guid id) =>
-        _countries.FirstOrDefault(c => c.Id == id)?.ToCountryResponse();
+    public async Task<CountryResponse?> GetCountryById(Guid id)
+    {
+        Country? country = await _db.Country.FindAsync(id);
+        return country?.ToCountryResponse();
+    }
 
     public async Task<List<CountryResponse>> GetAllCountries() =>
-        [.. _countries.Select(c => c.ToCountryResponse())];
+        await _db.Country.Select(c => c.ToCountryResponse()).ToListAsync();
 
     public async Task<CountryResponse?> AddCountry(CountryAddRequest request)
     {
         ValidationHelper.ValidateModel(request);
-        
-        if (_countries.Any(c =>
-            c.Name.Equals(request.Name.Trim(), StringComparison.OrdinalIgnoreCase)
+
+#pragma warning disable CA1862
+        if (await _db.Country.AnyAsync(c =>
+            c.Name.ToLower() == request.Name.Trim().ToLower()
         ))
             return null;
+#pragma warning restore CA1862
 
         Country country = request.ToCountry();
 
-        _countries.Add(country);
+        _db.Country.Add(country);
+
+        await _db.SaveChangesAsync();
 
         return country.ToCountryResponse();
     }
@@ -40,22 +47,46 @@ public class CountriesService(bool loadMockData = true) : ICountriesService
     {
         ValidationHelper.ValidateModel(request);
 
-        if (_countries.Any(c =>
+#pragma warning disable CA1862
+        if (await _db.Country.AnyAsync(c =>
             c.Id != request.Id &&
-            c.Name.Equals(request.Name.Trim(), StringComparison.OrdinalIgnoreCase)
+            c.Name.ToLower() == request.Name.Trim().ToLower()
         ))
             return null;
+#pragma warning restore CA1862
 
-        int countryIndex = _countries.FindIndex(c => c.Id == request.Id);
-        if (countryIndex == -1) return null;
+        Country? country = await _db.Country.FindAsync(request.Id);
+        if (country == null) return null;
 
-        Country country = request.ToCountry();
+        _db.Entry(country).CurrentValues.SetValues(request.ToCountry());
 
-        _countries[countryIndex] = country;
+        await _db.SaveChangesAsync();
 
         return country.ToCountryResponse();
     }
 
-    public async Task<bool> DeleteCountry(Guid id) =>
-        _countries.RemoveAll(c => c.Id == id) > 0;
+    public async Task<bool> DeleteCountry(Guid id)
+    {
+        Country? country = await _db.Country.FindAsync(id);
+        if (country == null) return false;
+
+        _db.Country.Remove(country);
+
+        await _db.SaveChangesAsync();
+
+        return true;
+    }
+
+    public async Task ResetMockData()
+    {
+        using IDbContextTransaction transaction = await _db.Database.BeginTransactionAsync();
+
+        await _db.Country.ExecuteDeleteAsync();
+
+        _db.Country.AddRange(JsonParser.GetCountry());
+
+        await _db.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+    }
 }

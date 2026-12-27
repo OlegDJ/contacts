@@ -7,7 +7,7 @@
 <h2>Delete Country</h2>
 
 <form asp-controller="Admin" asp-action="DeleteCountry" method="post">
-    <input asp-for="Id" value="@Model.Id" hidden />
+    <input name="id" value="@Model.Id" hidden />
 
     <label asp-for="Name">Name</label>
     <input asp-for="Name" type="text" disabled />

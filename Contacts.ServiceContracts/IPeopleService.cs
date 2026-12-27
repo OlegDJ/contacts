@@ -18,7 +18,7 @@ public interface IPeopleService
     );
 
     /// <param name="people">
-    /// List of PersonResponse to sort. This original instance is not modified.
+    /// List of PersonResponse to sort. The original instance is not modified.
     /// </param>
     /// <returns>
     /// New, sorted list of PersonResponse if succeeded; otherwise, empty list.
@@ -38,6 +38,5 @@ public interface IPeopleService
     /// <returns>True if the person was deleted; false if not found.</returns>
     Task<bool> DeletePerson(Guid id);
 
-    /// <summary>Removes country ID from all people who reference it.</summary>
-    Task ClearCountryReferences(Guid countryId);
+    Task ResetMockData();
 }

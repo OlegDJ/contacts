@@ -1,18 +1,22 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Contacts.Dtos.Countries;
 using Contacts.ServiceContracts;
-using Contacts.Dtos.Countries;
 using Contacts.WebApp.ViewModels.Admin;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Contacts.WebApp.Controllers;
 
 [Route("[controller]")]
 public class AdminController(
     IPeopleService peopleService,
-    ICountriesService countriesService
+    ICountriesService countriesService,
+    IWebHostEnvironment environment
 ) : Controller
 {
     private readonly IPeopleService _peopleService = peopleService;
+
     private readonly ICountriesService _countriesService = countriesService;
+
+    private readonly IWebHostEnvironment _environment = environment;
 
     public async Task<IActionResult> Index()
     {
@@ -93,14 +97,25 @@ public class AdminController(
     }
 
     [HttpPost("delete-country")]
-    public async Task<IActionResult> DeleteCountry([FromForm] CountryResponse country)
+    [ActionName(nameof(DeleteCountry))]
+    public async Task<IActionResult> DeleteCountryPost(Guid id)
     {
-        bool isDeleted = await _countriesService.DeleteCountry(country.Id);
+        bool isDeleted = await _countriesService.DeleteCountry(id);
 
         if (!isDeleted)
             return BadRequest("Failed.\nCould not delete entry.");
 
-        await _peopleService.ClearCountryReferences(country.Id);
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost("reset-mock-data")]
+    public async Task<IActionResult> ResetMockData()
+    {
+        if (!_environment.IsDevelopment())
+            return NotFound();
+
+        await _countriesService.ResetMockData();
+        await _peopleService.ResetMockData();
 
         return RedirectToAction(nameof(Index));
     }

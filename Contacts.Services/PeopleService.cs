@@ -1,7 +1,10 @@
-﻿using Contacts.Services.Extensions;
-using Contacts.Services.Parsing;
-using Contacts.ServiceContracts;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using Contacts.DataAccess;
+using Contacts.DataAccess.MockData;
 using Contacts.Entities;
+using Contacts.Services.Extensions;
+using Contacts.ServiceContracts;
 using Contacts.Dtos.People;
 using Contacts.Dtos.Countries;
 using Contacts.Dtos.Enums;
@@ -10,22 +13,22 @@ using Contacts.Dtos.Validation;
 namespace Contacts.Services;
 
 public class PeopleService(
-    ICountriesService countriesService,
-    bool loadMockData = true
+    ContactsDbContext db,
+    ICountriesService countriesService
 ) : IPeopleService
 {
-    private const string MOCK_DATA_FILE_PATH = "./MockData/people.json";
-
-    private readonly List<Person> _people = loadMockData ?
-        JsonParser.FileToList<Person>(MOCK_DATA_FILE_PATH) : [];
+    private readonly ContactsDbContext _db = db;
 
     private readonly ICountriesService _countriesService = countriesService;
 
-    public async Task<PersonResponse?> GetPersonById(Guid id) =>
-        _people.FirstOrDefault(p => p.Id == id)?.ToPersonResponse();
+    public async Task<PersonResponse?> GetPersonById(Guid id)
+    {
+        Person? person = await _db.Person.FindAsync(id);
+        return person?.ToPersonResponse();
+    }
 
     public async Task<List<PersonResponse>> GetAllPeople() =>
-        [.. _people.Select(p => p.ToPersonResponse())];
+        await _db.Person.Select(p => p.ToPersonResponse()).ToListAsync();
 
     public async Task<List<PersonResponse>> GetFilteredPeople(
         PersonField filterField,
@@ -35,7 +38,8 @@ public class PeopleService(
         if (string.IsNullOrEmpty(filterTerm)) return [];
 
         List<PersonResponse> people = await GetAllPeople();
-        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        List<CountryResponse> countries = filterField == PersonField.Country ?
+            await _countriesService.GetAllCountries() : [];
 
         bool matches(string? field) =>
             field?.Contains(filterTerm, StringComparison.OrdinalIgnoreCase) == true;
@@ -66,7 +70,8 @@ public class PeopleService(
         SortOrder sortOrder
     )
     {
-        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        List<CountryResponse> countries = sortField == PersonField.Country ?
+            await _countriesService.GetAllCountries() : [];
 
         List<PersonResponse> sorted(Func<PersonResponse, string?> keySelector) => sortOrder switch
         {
@@ -107,7 +112,9 @@ public class PeopleService(
 
         Person person = request.ToPerson();
 
-        _people.Add(person);
+        _db.Person.Add(person);
+        
+        await _db.SaveChangesAsync();
 
         return person.ToPersonResponse();
     }
@@ -120,22 +127,38 @@ public class PeopleService(
             await _countriesService.GetCountryById(countryId) == null)
             return null;
 
-        int personIndex = _people.FindIndex(p => p.Id == request.Id);
-        if (personIndex == -1) return null;
+        Person? person = await _db.Person.FindAsync(request.Id);
+        if (person == null) return null;
 
-        Person person = request.ToPerson();
+        _db.Entry(person).CurrentValues.SetValues(request.ToPerson());
 
-        _people[personIndex] = person;
+        await _db.SaveChangesAsync();
 
         return person.ToPersonResponse();
     }
 
-    public async Task<bool> DeletePerson(Guid id) =>
-        _people.RemoveAll(p => p.Id == id) > 0;
-
-    public async Task ClearCountryReferences(Guid countryId)
+    public async Task<bool> DeletePerson(Guid id)
     {
-        foreach (Person person in _people.Where(p => p.CountryId == countryId))
-            person.CountryId = null;
+        Person? person = await _db.Person.FindAsync(id);
+        if (person == null) return false;
+
+        _db.Person.Remove(person);
+
+        await _db.SaveChangesAsync();
+
+        return true;
+    }
+
+    public async Task ResetMockData()
+    {
+        using IDbContextTransaction transaction = await _db.Database.BeginTransactionAsync();
+
+        await _db.Person.ExecuteDeleteAsync();
+
+        _db.Person.AddRange(JsonParser.GetPerson());
+
+        await _db.SaveChangesAsync();
+
+        await transaction.CommitAsync();
     }
 }

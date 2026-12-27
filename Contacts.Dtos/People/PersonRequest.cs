@@ -16,7 +16,7 @@ public abstract record PersonRequest
     [EnumDataType(typeof(Gender))]
     public Gender? Gender { get; init; }
 
-    [PastDate]
+    [NotFutureDate]
     [DataType(DataType.Date)]
     public DateOnly? BirthDate { get; init; }
 
