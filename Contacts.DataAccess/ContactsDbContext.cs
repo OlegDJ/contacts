@@ -18,16 +18,18 @@ public class ContactsDbContext(DbContextOptions options) : DbContext(options)
         
         modelBuilder.Entity<Person>().ToTable("person");
 
-        modelBuilder.Entity<Country>().Property(c => c.PhoneCode).IsUnicode(false);
-
-        modelBuilder.Entity<Person>().Property(p => p.Gender).IsUnicode(false);
-        modelBuilder.Entity<Person>().Property(p => p.PhoneNumber).IsUnicode(false);
+        modelBuilder.Entity<Country>().HasIndex(c => c.Name).IsUnique();
 
         modelBuilder.Entity<Person>()
             .HasOne<Country>()
             .WithMany()
             .HasForeignKey(p => p.CountryId)
             .OnDelete(DeleteBehavior.SetNull);
+        
+        modelBuilder.Entity<Country>().Property(c => c.PhoneCode).IsUnicode(false);
+
+        modelBuilder.Entity<Person>().Property(p => p.Gender).IsUnicode(false);
+        modelBuilder.Entity<Person>().Property(p => p.PhoneNumber).IsUnicode(false);
 
         SeedMockData(modelBuilder);
     }
