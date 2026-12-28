@@ -3,6 +3,7 @@
     <File Path="LICENSE" />
     <File Path="README.md" />
   </Folder>
+  <Project Path="Contacts.DataAccess/Contacts.DataAccess.csproj" />
   <Project Path="Contacts.Dtos/Contacts.Dtos.csproj" />
   <Project Path="Contacts.Entities/Contacts.Entities.csproj" Id="a07f9aa1-b71e-4015-a5d6-3159c9b2c086" />
   <Project Path="Contacts.ServiceContracts/Contacts.ServiceContracts.csproj" />

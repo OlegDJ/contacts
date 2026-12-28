@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using Contacts.DataAccess;
 using Contacts.Services;
 using Contacts.ServiceContracts;
 
@@ -7,13 +9,13 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.Configure<RouteOptions>(o => o.LowercaseUrls = true);
 
-builder.Services.AddSingleton<ICountriesService, CountriesService>();
-builder.Services.AddSingleton<IPeopleService, PeopleService>();
+builder.Services.AddScoped<ICountriesService, CountriesService>();
+builder.Services.AddScoped<IPeopleService, PeopleService>();
+
+builder.Services.AddDbContext<ContactsDbContext>(o =>
+    o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 
 var app = builder.Build();
-
-if (builder.Environment.IsDevelopment())
-    app.UseDeveloperExceptionPage();
 
 app.UseStaticFiles();
 app.UseRouting();
