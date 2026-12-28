@@ -4,30 +4,76 @@
 <head>
     <meta charset="UTF-8" />
 
-    @if (string.IsNullOrEmpty(ViewBag.Title)) { <title>Contacts Web App</title> }
-    else { <title>@ViewBag.Title | Contacts Web App</title> }
+    @if (string.IsNullOrEmpty(ViewBag.Title)) { <title>Contacts</title> }
+    else { <title>@ViewBag.Title | Contacts</title> }
     
     <meta name="description" content="Simple contact management CRUD web app." />
     
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="icon" type="image/svg+xml" href="~/app_logo.svg">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/css/bootstrap.min.css"
+        integrity="sha512-ZuV2yPmu5OcwTgfUHURSM2QYEMPA9UIPpMr/U9gJEdRB+1VcCJaUc/GJrO9WwZVNR3JB7mgzkRtRwor+BcaPAA=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+        asp-fallback-test-class="visually-hidden"
+        asp-fallback-test-property="position"
+        asp-fallback-test-value="absolute"
+        asp-fallback-href="~/css/bootstrap.min.css" />
+
+    <script src="~/js/theme.js" asp-append-version="true"></script>
 </head>
 <body>
-    <header style="display: flex; flex-direction: row">
-        <img src="~/app_logo.svg"
-            alt="App logo depicting a notebook with a picture of a person on it."
-            style="height:64px;"
-            asp-append-version="true" />
-        
-        <h1>Contacts Web App</h1>
-        
-        <nav>
-            <a asp-controller="Home" asp-action="Index">Home</a>
-            <a asp-controller="Admin" asp-action="Index">Admin</a>
+    <header>
+        <nav class="navbar navbar-expand-sm bg-body-tertiary border-bottom mb-4">
+            <div class="container">
+                <div class="d-flex align-items-center gap-2">
+                    <img src="~/app_logo.svg"
+                        alt="App logo depicting a notebook with a picture of a person on it."
+                        style="height:64px;"
+                        asp-append-version="true" />
+
+                    <h1 class="navbar-brand mb-0">Contacts</h1>
+                </div>
+
+                <button id="theme-toggle"
+                    class="btn btn-outline-secondary ms-auto me-2 me-sm-0 order-sm-last"
+                    type="button">
+                    Theme
+                </button>
+
+                <button class="btn btn-outline-secondary d-sm-none"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#main-nav"
+                    aria-controls="main-nav"
+                    aria-expanded="false">
+                    Pages
+                </button>
+
+                <div class="vr align-self-center d-none d-sm-block ms-sm-3" style="height: 1.5em;"></div>
+
+                <div id="main-nav" class="collapse navbar-collapse ms-sm-3">
+                    <div class="navbar-nav">
+                        <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                        <a class="nav-link" asp-controller="Admin" asp-action="Index">Admin</a>
+                    </div>
+                </div>
+            </div>
         </nav>
     </header>
-    <main>
+    <main class="container">
         @RenderBody()
     </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/js/bootstrap.bundle.min.js"
+        integrity="sha512-e+7khtwPXnlvjbSjbxVllU8uzgqxAQhYZ1II5AyKC8G/IGlMsYo+YaUUea4Dnfv6adjq7+dOMPXFKOPTPfHJAQ=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+        asp-fallback-test="window.bootstrap"
+        asp-fallback-src="~/js/bootstrap.bundle.min.js">
+    </script>
     @RenderSection("scripts", false)
 </body>
 </html>
