@@ -4,62 +4,88 @@
     ViewBag.Title = "Add Person";
 }
 
-<h2>Add Person</h2>
+<form class="col-lg-6 mx-auto" asp-controller="Home" asp-action="AddPerson" method="post">
+    <h2 class="mb-3">Add Person</h2>
+    
+    <div class="mb-3">
+        <label class="form-label" asp-for="Request.Name">Name</label>
+        <input class="form-control" asp-for="Request.Name" type="text" />
+        <span class="text-danger" asp-validation-for="Request.Name"></span>
+    </div>
 
-<form asp-controller="Home" asp-action="AddPerson" method="post">
-    <label asp-for="Request.Name">Name</label>
-    <input asp-for="Request.Name" type="text" />
-    <span asp-validation-for="Request.Name"></span>
+    <div class="mb-3">
+        <label class="form-label" asp-for="Request.Surname">Surname</label>
+        <input class="form-control" asp-for="Request.Surname" type="text" />
+    </div>
 
-    <label asp-for="Request.Surname">Surname</label>
-    <input asp-for="Request.Surname" type="text" />
+    <fieldset class="mb-3">
+        <legend class="fs-6">Gender</legend>
 
-    <fieldset>
-        <legend>Gender</legend>
-
-        <input asp-for="Request.Gender"
-            id="gender-none"
-            type="radio"
-            value="" checked />
-        <label for="gender-none">None</label>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input"
+                asp-for="Request.Gender"
+                id="gender-none"
+                type="radio"
+                value="" checked />
+            <label class="form-check-label" for="gender-none">None</label>
+        </div>
 
         @foreach (var gender in DisplayEnums.Genders)
         {
-            <input asp-for="Request.Gender"
-                id="gender-@(gender.Key)"
-                type="radio"
-                value="@gender.Key" />
-            <label for="gender-@(gender.Key)">@gender.Value</label>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input"
+                    asp-for="Request.Gender"
+                    id="gender-@(gender.Key)"
+                    type="radio"
+                    value="@gender.Key" />
+                <label class="form-check-label" for="gender-@(gender.Key)">@gender.Value</label>
+            </div>
         }
     </fieldset>
 
-    <label asp-for="Request.BirthDate">Date of Birth</label>
-    <input asp-for="Request.BirthDate" type="date" />
+    <div class="mb-3">
+        <label class="form-label" asp-for="Request.BirthDate">Date of Birth</label>
+        <input class="form-control" asp-for="Request.BirthDate" type="date" />
+    </div>
 
-    <label asp-for="Request.EmailAddress">Email Address</label>
-    <input asp-for="Request.EmailAddress" type="email" />
-    <span asp-validation-for="Request.EmailAddress"></span>
+    <div class="mb-3">
+        <label class="form-label" asp-for="Request.EmailAddress">Email Address</label>
+        <input class="form-control" asp-for="Request.EmailAddress" type="email" />
+        <span class="text-danger" asp-validation-for="Request.EmailAddress"></span>
+    </div>
 
-    <label asp-for="Request.PhoneNumber">Phone Number</label>
-    <input asp-for="Request.PhoneNumber" type="tel" />
-    <span asp-validation-for="Request.PhoneNumber"></span>
+    <div class="mb-3">
+        <label class="form-label" asp-for="Request.PhoneNumber">Phone Number</label>
+        <input class="form-control" asp-for="Request.PhoneNumber" type="tel" />
+        <span class="text-danger" asp-validation-for="Request.PhoneNumber"></span>
+    </div>
 
-    <label asp-for="Request.HomeAddress">Home Address</label>
-    <input asp-for="Request.HomeAddress" type="text" />
+    <div class="mb-3">
+        <label class="form-label" asp-for="Request.HomeAddress">Home Address</label>
+        <input class="form-control" asp-for="Request.HomeAddress" type="text" />
+    </div>
 
-    <label asp-for="Request.CountryId">Country</label>
-    <select asp-for="Request.CountryId">
-        <option value="" selected>None</option>
-        @foreach (CountryResponse country in Model.Countries)
-        {
-            <option value="@country.Id">@country.Name</option>
-        }
-    </select>
+    <div class="mb-3">
+        <label class="form-label" asp-for="Request.CountryId">Country</label>
+        <select class="form-select" asp-for="Request.CountryId">
+            <option value="" selected>None</option>
+            @foreach (CountryResponse country in Model.Countries)
+            {
+                <option value="@country.Id">@country.Name</option>
+            }
+        </select>
+    </div>
 
-    <label asp-for="Request.Note">Note</label>
-    <textarea asp-for="Request.Note"></textarea>
+    <div class="mb-3">
+        <label class="form-label" asp-for="Request.Note">Note</label>
+        <textarea class="form-control" asp-for="Request.Note"></textarea>
+    </div>
 
-    <button type="submit">Add Person</button>
+    <div class="d-flex justify-content-between">
+        <button class="btn btn-primary" type="submit">Add Person</button>
+
+        <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Cancel</a>
+    </div>
 </form>
 
 @section scripts

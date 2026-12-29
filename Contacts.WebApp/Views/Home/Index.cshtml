@@ -4,32 +4,39 @@
     ViewBag.Title = "Home";
 }
 
-<a asp-controller="Home" asp-action="AddPerson">Add Person</a>
+<p>Simple contact management CRUD web app.</p>
 
-<form asp-controller="Home" asp-action="Index" method="get">
-    <label for="filter-field">Filter By</label>
-    <select id="filter-field" name="filterField">
-        @foreach (var field in DisplayEnums.PersonFields)
-        {
-            if (field.Key == Model.CurFilterField)
+<form class="row g-2 mb-3" asp-controller="Home" asp-action="Index" method="get">
+    <label class="col-auto col-form-label" for="filter-field">Filter By</label>
+    <div class="col-auto">
+        <select id="filter-field" class="form-select" name="filterField">
+            @foreach (var field in DisplayEnums.PersonFields)
             {
-                <option value="@field.Key" selected>@field.Value</option>
+                if (field.Key == Model.CurFilterField)
+                {
+                    <option value="@field.Key" selected>@field.Value</option>
+                }
+                else
+                {
+                    <option value="@field.Key">@field.Value</option>
+                }
             }
-            else { <option value="@field.Key">@field.Value</option> }
-        }
-    </select>
+        </select>
+    </div>
 
-    <input id="filter-term"
-        name="filterTerm"
-        type="search"
-        placeholder="John, gmail.com, 1990..."
-        value="@Model.CurFilterTerm" />
+    <div class="col-sm-4">
+        <input id="filter-term"
+            class="form-control"
+            name="filterTerm"
+            type="search"
+            placeholder="John, gmail.com, 1990..."
+            aria-label="Filter term"
+            value="@Model.CurFilterTerm" />
+    </div>
 
     <input name="sortField" value="@Model.CurSortField" hidden />
     <input name="sortOrder" value="@Model.CurSortOrder" hidden />
 
-    <button type="submit">Filter</button>
-    
     @{
         Dictionary<string, string> routeData = new()
         {
@@ -37,80 +44,93 @@
             { "sortOrder", Model.CurSortOrder.ToString() }
         };
     }
-    <a asp-controller="Home"
-        asp-action="Index"
-        asp-all-route-data="routeData">
-        Clear Filtering
-    </a>
+    <div class="col-auto">
+        <button class="btn btn-primary" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary"
+            asp-controller="Home"
+            asp-action="Index"
+            asp-all-route-data="routeData">
+            Clear Filtering
+        </a>
+    </div>
+
+    <div class="col-auto ms-auto">
+        <a class="btn btn-primary" asp-controller="Home" asp-action="AddPerson">Add Person</a>
+    </div>
 </form>
 
-<table>
-    <thead>
-        <tr>
-            @foreach (var field in DisplayEnums.PersonFields)
-            {
-                @await Html.PartialAsync(
-                    "_IndexTableSortingHeader",
-                    Model,
-                    new ViewDataDictionary(ViewData) { { "HeaderField", field.Key } }
-                )
-            }
-            <th>
-                @{
-                    Dictionary<string, string?> routeData = new()
-                    {
-                        { "filterField", Model.CurFilterField.ToString() },
-                        { "filterTerm", Model.CurFilterTerm }
-                    };
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                @foreach (var field in DisplayEnums.PersonFields)
+                {
+                    @await Html.PartialAsync(
+                        "_IndexTableSortingHeader",
+                        Model,
+                        new ViewDataDictionary(ViewData) { { "HeaderField", field.Key } }
+                    )
                 }
-                <a asp-controller="Home"
-                    asp-action="Index"
-                    asp-all-route-data="routeData">
-                    Clear Sorting
-                </a>
-            </th>
-        </tr>
-    </thead>
-    <tbody>
-        @if (Model.People.Count > 0)
-        {
-            foreach (PersonResponse person in Model.People)
+                <th>
+                    @{
+                        Dictionary<string, string?> routeData = new()
+                        {
+                            { "filterField", Model.CurFilterField.ToString() },
+                            { "filterTerm", Model.CurFilterTerm }
+                        };
+                    }
+                    <a class="btn btn-sm btn-outline-secondary text-nowrap"
+                        asp-controller="Home"
+                        asp-action="Index"
+                        asp-all-route-data="routeData">
+                        Clear Sorting
+                    </a>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.People.Count > 0)
             {
-                <tr>
-                    <td>@person.Name</td>
-                    <td>@person.Surname</td>
-                    <td>
-                        @if (person.Gender != null)
-                        {
-                            @DisplayEnums.Genders[person.Gender.Value]
-                        }
-                    </td>
-                    <td>@person.BirthDate?.ToString("yyyy-MM-dd")</td>
-                    <td>@person.EmailAddress</td>
-                    <td>@person.PhoneNumber</td>
-                    <td>@person.HomeAddress</td>
-                    <td>
-                        @if (person.CountryId != null && Model.Countries.Count > 0)
-                        {
-                            @Model.Countries.FirstOrDefault(c =>
-                                c.Id == person.CountryId)?.Name
-                        }
-                    </td>
-                    <td>@person.Note</td>
-                    <td>
-                        <a asp-controller="Home"
-                            asp-action="EditPerson"
-                            asp-route-id="@person.Id">
-                            Edit
-                        </a>
-                        <a asp-controller="Home"
-                            asp-action="DeletePerson"
-                            asp-route-id="@person.Id">
-                            Delete
-                        </a>
-                    </td>
-                </tr>
+                foreach (PersonResponse person in Model.People)
+                {
+                    <tr>
+                        <td>@person.Name</td>
+                        <td>@person.Surname</td>
+                        <td>
+                            @if (person.Gender != null)
+                            {
+                                @DisplayEnums.Genders[person.Gender.Value]
+                            }
+                        </td>
+                        <td class="text-nowrap">@person.BirthDate?.ToString("yyyy-MM-dd")</td>
+                        <td>@person.EmailAddress</td>
+                        <td>@person.PhoneNumber</td>
+                        <td>@person.HomeAddress</td>
+                        <td>
+                            @if (person.CountryId != null && Model.Countries.Count > 0)
+                            {
+                                @Model.Countries.FirstOrDefault(c =>
+                                    c.Id == person.CountryId)?.Name
+                            }
+                        </td>
+                        <td style="min-width:20rem;">@person.Note</td>
+                        <td class="text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary"
+                                asp-controller="Home"
+                                asp-action="EditPerson"
+                                asp-route-id="@person.Id">
+                                Edit
+                            </a>
+                            <a class="btn btn-sm btn-outline-danger"
+                                asp-controller="Home"
+                                asp-action="DeletePerson"
+                                asp-route-id="@person.Id">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                }
             }
-        }
-    </tbody>
-</table>
+        </tbody>
+    </table>
+</div>

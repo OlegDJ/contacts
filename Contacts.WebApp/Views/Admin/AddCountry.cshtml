@@ -4,18 +4,26 @@
     ViewBag.Title = "Add Country";
 }
 
-<h2>Add Country</h2>
+<form class="col-lg-6 mx-auto" asp-controller="Admin" asp-action="AddCountry" method="post">
+    <h2 class="mb-3">Add Country</h2>
+    
+    <div class="mb-3">
+        <label class="form-label" asp-for="Name">Name</label>
+        <input class="form-control" asp-for="Name" type="text" />
+        <span class="text-danger" asp-validation-for="Name"></span>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label" asp-for="PhoneCode">Phone Code</label>
+        <input class="form-control" asp-for="PhoneCode" type="text" />
+        <span class="text-danger" asp-validation-for="PhoneCode"></span>
+    </div>
 
-<form asp-controller="Admin" asp-action="AddCountry" method="post">
-    <label asp-for="Name">Name</label>
-    <input asp-for="Name" type="text" />
-    <span asp-validation-for="Name"></span>
+    <div class="d-flex justify-content-between">
+        <button class="btn btn-primary" type="submit">Add Country</button>
 
-    <label asp-for="PhoneCode">Phone Code</label>
-    <input asp-for="PhoneCode" type="text" />
-    <span asp-validation-for="PhoneCode"></span>
-
-    <button type="submit">Add Country</button>
+        <a class="btn btn-outline-secondary" asp-controller="Admin" asp-action="Index">Cancel</a>
+    </div>
 </form>
 
 @section scripts
