@@ -3,7 +3,8 @@
 @{
     ViewBag.Title = "Home";
 }
-<a class="btn btn-primary mb-3" asp-controller="Home" asp-action="AddPerson">Add Person</a>
+
+<p>Simple contact management CRUD web app.</p>
 
 <form class="row g-2 mb-3" asp-controller="Home" asp-action="Index" method="get">
     <label class="col-auto col-form-label" for="filter-field">Filter By</label>
@@ -51,6 +52,10 @@
             asp-all-route-data="routeData">
             Clear Filtering
         </a>
+    </div>
+
+    <div class="col-auto ms-auto">
+        <a class="btn btn-primary" asp-controller="Home" asp-action="AddPerson">Add Person</a>
     </div>
 </form>
 
@@ -108,7 +113,7 @@
                                     c.Id == person.CountryId)?.Name
                             }
                         </td>
-                        <td>@person.Note</td>
+                        <td style="min-width:20rem;">@person.Note</td>
                         <td class="text-nowrap">
                             <a class="btn btn-sm btn-outline-primary"
                                 asp-controller="Home"

@@ -4,16 +4,24 @@
     ViewBag.Title = "Delete Country";
 }
 
-<h2>Delete Country</h2>
-
-<form asp-controller="Admin" asp-action="DeleteCountry" method="post">
+<form class="col-lg-6 mx-auto" asp-controller="Admin" asp-action="DeleteCountry" method="post">
+    <h2 class="mb-3">Delete Country</h2>
+    
     <input name="id" value="@Model.Id" hidden />
 
-    <label asp-for="Name">Name</label>
-    <input asp-for="Name" type="text" disabled />
+    <div class="mb-3">
+        <label class="form-label" asp-for="Name">Name</label>
+        <input class="form-control" asp-for="Name" type="text" disabled />
+    </div>
 
-    <label asp-for="PhoneCode">Phone Code</label>
-    <input asp-for="PhoneCode" type="text" disabled />
+    <div class="mb-3">
+        <label class="form-label" asp-for="PhoneCode">Phone Code</label>
+        <input class="form-control" asp-for="PhoneCode" type="text" disabled />
+    </div>
+    
+    <div class="d-flex justify-content-between">
+        <button class="btn btn-danger" type="submit">Delete Country</button>
 
-    <button type="submit">Delete Country</button>
+        <a class="btn btn-outline-secondary" asp-controller="Admin" asp-action="Index">Cancel</a>
+    </div>
 </form>

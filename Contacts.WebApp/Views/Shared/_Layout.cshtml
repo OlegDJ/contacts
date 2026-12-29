@@ -23,6 +23,12 @@
         asp-fallback-test-value="absolute"
         asp-fallback-href="~/css/bootstrap.min.css" />
 
+    <style>        
+        .form-control.input-validation-error {
+            border-color: var(--bs-danger);
+        }
+    </style>
+
     <script src="~/js/theme.js" asp-append-version="true"></script>
 </head>
 <body>
@@ -32,7 +38,7 @@
                 <div class="d-flex align-items-center gap-2">
                     <img src="~/app_logo.svg"
                         alt="App logo depicting a notebook with a picture of a person on it."
-                        style="height:64px;"
+                        style="height:48px;"
                         asp-append-version="true" />
 
                     <h1 class="navbar-brand mb-0">Contacts</h1>

@@ -4,9 +4,9 @@
     ViewBag.Title = "Add Person";
 }
 
-<h2 class="mb-3">Add Person</h2>
-
-<form class="col-lg-6" asp-controller="Home" asp-action="AddPerson" method="post">
+<form class="col-lg-6 mx-auto" asp-controller="Home" asp-action="AddPerson" method="post">
+    <h2 class="mb-3">Add Person</h2>
+    
     <div class="mb-3">
         <label class="form-label" asp-for="Request.Name">Name</label>
         <input class="form-control" asp-for="Request.Name" type="text" />
@@ -81,7 +81,11 @@
         <textarea class="form-control" asp-for="Request.Note"></textarea>
     </div>
 
-    <button class="btn btn-primary" type="submit">Add Person</button>
+    <div class="d-flex justify-content-between">
+        <button class="btn btn-primary" type="submit">Add Person</button>
+
+        <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Cancel</a>
+    </div>
 </form>
 
 @section scripts

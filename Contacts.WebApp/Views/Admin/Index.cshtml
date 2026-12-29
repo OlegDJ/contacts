@@ -9,45 +9,51 @@
     its main purpose is rather to manipulate supporting secondary data that otherwise
     should not be accessed via the main pages.</p>
 
-<a asp-controller="Admin" asp-action="AddCountry">Add Country</a>
+<div class="col-lg-6 mx-auto">
+    <a class="btn btn-primary" asp-controller="Admin" asp-action="AddCountry">Add Country</a>
 
-@if (Environment.IsDevelopment())
-{
-    <form asp-controller="Admin" asp-action="ResetMockData" method="post">
-        <button type="submit">Reset Mock Data</button>
-    </form>
-}
-
-<table>
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Phone Code</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @if (Model.Countries.Count > 0)
-        {
-            foreach (CountryResponse country in Model.Countries)
-            {
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
                 <tr>
-                    <td>@country.Name</td>
-                    <td>@country.PhoneCode</td>
-                    <td>
-                        <a asp-controller="Admin"
-                            asp-action="EditCountry"
-                            asp-route-id="@country.Id">
-                            Edit
-                        </a>
-                        <a asp-controller="Admin"
-                            asp-action="DeleteCountry"
-                            asp-route-id="@country.Id">
-                            Delete
-                        </a>
-                    </td>
+                    <th class="mb-0">Name</th>
+                    <th class="mb-0">Phone Code</th>
+                    <th></th>
                 </tr>
-            }
-        }
-    </tbody>
-</table>
+            </thead>
+            <tbody>
+                @if (Model.Countries.Count > 0)
+                {
+                    foreach (CountryResponse country in Model.Countries)
+                    {
+                        <tr>
+                            <td>@country.Name</td>
+                            <td>@country.PhoneCode</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary"
+                                    asp-controller="Admin"
+                                    asp-action="EditCountry"
+                                    asp-route-id="@country.Id">
+                                    Edit
+                                </a>
+                                <a class="btn btn-sm btn-outline-danger"
+                                    asp-controller="Admin"
+                                    asp-action="DeleteCountry"
+                                    asp-route-id="@country.Id">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Environment.IsDevelopment())
+    {
+        <form class="d-flex justify-content-end mb-3" asp-controller="Admin" asp-action="ResetMockData" method="post">
+            <button class="btn btn-outline-warning" type="submit">Reset Mock Data</button>
+        </form>
+    }
+</div>

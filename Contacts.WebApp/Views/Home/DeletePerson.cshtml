@@ -4,75 +4,102 @@
     ViewBag.Title = "Delete Person";
 }
 
-<h2>Delete Person</h2>
-
-<form asp-controller="Home" asp-action="DeletePerson" method="post">
+<form class="col-lg-6 mx-auto" asp-controller="Home" asp-action="DeletePerson" method="post">
+    <h2 class="mb-3">Delete Person</h2>
+    
     <input name="id" value="@Model.Person.Id" hidden />
     
-    <label asp-for="Person.Name">Name</label>
-    <input asp-for="Person.Name" type="text" disabled />
+    <div class="mb-3">
+        <label class="form-label" asp-for="Person.Name">Name</label>
+        <input class="form-control" asp-for="Person.Name" type="text" disabled />
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label" asp-for="Person.Surname">Surname</label>
+        <input class="form-control" asp-for="Person.Surname" type="text" disabled />
+    </div>
 
-    <label asp-for="Person.Surname">Surname</label>
-    <input asp-for="Person.Surname" type="text" disabled />
+    <fieldset class="mb-3">
+        <legend class="fs-6">Gender</legend>
 
-    <fieldset>
-        <legend>Gender</legend>
-
-        @if (Model.Person.Gender == null)
-        {
-            <input asp-for="Person.Gender"
-                id="gender-none"
-                type="radio"
-                value=""
-                checked
-                disabled />
-        }
-        else
-        {
-            <input asp-for="Person.Gender"
-                id="gender-none"
-                type="radio"
-                value=""
-                disabled />
-        }
-        <label for="gender-none">None</label>
+        <div class="form-check form-check-inline">
+            @if (Model.Person.Gender == null)
+            {
+                <input class="form-check-input"
+                    asp-for="Person.Gender"
+                    id="gender-none"
+                    type="radio"
+                    value=""
+                    checked
+                    disabled />
+            }
+            else
+            {
+                <input class="form-check-input"
+                    asp-for="Person.Gender"
+                    id="gender-none"
+                    type="radio"
+                    value=""
+                    disabled />
+            }
+            <label class="form-check-label" for="gender-none">None</label>
+        </div>
 
         @foreach (var gender in DisplayEnums.Genders)
         {
-            <input asp-for="Person.Gender"
-                id="gender-@(gender.Key)"
-                type="radio"
-                value="@gender.Key"
-                disabled />
-            <label for="gender-@(gender.Key)">@gender.Value</label>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input"
+                    asp-for="Person.Gender"
+                    id="gender-@(gender.Key)"
+                    type="radio"
+                    value="@gender.Key"
+                    disabled />
+                <label class="form-check-label" for="gender-@(gender.Key)">@gender.Value</label>
+            </div>
         }
     </fieldset>
+    
+    <div class="mb-3">
+        <label class="form-label" asp-for="Person.BirthDate">Date of Birth</label>
+        <input class="form-control" asp-for="Person.BirthDate" type="date" disabled />
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label" asp-for="Person.EmailAddress">Email Address</label>
+        <input class="form-control" asp-for="Person.EmailAddress" type="email" disabled />
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label" asp-for="Person.PhoneNumber">Phone Number</label>
+        <input class="form-control" asp-for="Person.PhoneNumber" type="tel" disabled />
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label" asp-for="Person.HomeAddress">Home Address</label>
+        <input class="form-control" asp-for="Person.HomeAddress" type="text" disabled />
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label" asp-for="Person.CountryId">Country</label>
+        <select class="form-select" asp-for="Person.CountryId" disabled>
+            @if (Model.Country != null)
+            {
+                <option value="@Model.Person.CountryId" selected>
+                    @Model.Country.Name
+                </option>
+            }
+            else { <option value="" selected>None</option> }
+        </select>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label" asp-for="Person.Note">Note</label>
+        <textarea class="form-control" asp-for="Person.Note" disabled></textarea>
+    </div>
 
-    <label asp-for="Person.BirthDate">Date of Birth</label>
-    <input asp-for="Person.BirthDate" type="date" disabled />
+    <div class="d-flex justify-content-between">
+        <button class="btn btn-danger" type="submit">Delete Person</button>
 
-    <label asp-for="Person.EmailAddress">Email Address</label>
-    <input asp-for="Person.EmailAddress" type="email" disabled />
-
-    <label asp-for="Person.PhoneNumber">Phone Number</label>
-    <input asp-for="Person.PhoneNumber" type="tel" disabled />
-
-    <label asp-for="Person.HomeAddress">Home Address</label>
-    <input asp-for="Person.HomeAddress" type="text" disabled />
-
-    <label asp-for="Person.CountryId">Country</label>
-    <select asp-for="Person.CountryId" disabled>
-        @if (Model.Country != null)
-        {
-            <option value="@Model.Person.CountryId" selected>
-                @Model.Country.Name
-            </option>
-        }
-        else { <option value="" selected>None</option> }
-    </select>
-
-    <label asp-for="Person.Note">Note</label>
-    <textarea asp-for="Person.Note" disabled></textarea>
-
-    <button type="submit">Delete Person</button>
+        <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Cancel</a>
+    </div>
 </form>
