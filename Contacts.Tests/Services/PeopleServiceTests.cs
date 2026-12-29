@@ -177,13 +177,13 @@ public class PeopleServiceTests : TestsBase
     }
 
     [Fact]
-    public async Task GetFilteredPeople_GenderTerm_MatchesOnlyFromStart()
+    public async Task GetFilteredPeople_GenderTerm_MatchesAnyPartOfDisplayName()
     {
-        (_, PersonResponse john) = await AddAnnaAndJohn();
+        (PersonResponse anna, PersonResponse john) = await AddAnnaAndJohn();
 
-        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Gender, "male");
+        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Gender, "ale");
 
-        response.Should().Equal(john);
+        response.Should().BeEquivalentTo([anna, john]);
     }
 
     [Fact]
@@ -200,7 +200,7 @@ public class PeopleServiceTests : TestsBase
 
     [Theory]
     [InlineData(PersonField.Name, "Peter")]
-    [InlineData(PersonField.Gender, "ale")]
+    [InlineData(PersonField.Gender, "other")]
     [InlineData(PersonField.BirthDate, "20.05.1990")]
     [InlineData((PersonField)99, "Anna")]
     public async Task GetFilteredPeople_NoMatch_ReturnsEmptyList(PersonField field, string term)

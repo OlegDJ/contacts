@@ -48,8 +48,8 @@ public class PeopleService(
             PersonField.Name => [.. people.Where(p => matches(p.Name))],
             PersonField.Surname => [.. people.Where(p => matches(p.Surname))],
             PersonField.Gender => [.. people.Where(p =>
-                p.Gender is Gender gender && DisplayEnums.Genders[gender]
-                    .StartsWith(filterTerm, StringComparison.OrdinalIgnoreCase))],
+                p.Gender is Gender gender && matches(DisplayEnums.Genders[gender])
+            )],
             PersonField.BirthDate => [.. people.Where(p =>
                 matches(p.BirthDate?.ToString("yyyy-MM-dd"))
             )],
