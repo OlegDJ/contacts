@@ -60,7 +60,7 @@ public class PeopleServiceTests : TestsBase
         { PersonField.Note, ["Bob", "Carl", "Anna"] }
     };
 
-    #region Test Database
+    #region Fake DataAccess
     [Fact]
     public async Task EditPerson_ValidRequest_ChangesAreSavedToDatabase()
     {
@@ -125,89 +125,70 @@ public class PeopleServiceTests : TestsBase
     }
     #endregion
 
-    #region GetAllPeople
+    #region GetPeople
     [Fact]
-    public async Task GetAllPeople_NoPeople_ReturnsEmptyList()
+    public async Task GetPeople_NoPeople_ReturnsEmptyList()
     {
-        List<PersonResponse> response = await _peopleService.GetAllPeople();
+        List<PersonResponse> response = await _peopleService.GetPeople();
 
         response.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task GetAllPeople_MultiplePeople_ReturnsAllOfThem()
+    public async Task GetPeople_MultiplePeople_ReturnsAllOfThem()
     {
         PersonResponse first = await AddValidPerson();
         PersonResponse second = await AddValidPerson();
 
-        List<PersonResponse> response = await _peopleService.GetAllPeople();
+        List<PersonResponse> response = await _peopleService.GetPeople();
 
         response.Should().BeEquivalentTo([first, second]);
     }
     #endregion
-
-    #region GetFilteredPeople
+    
+    #region GetPeople Filtering
     [Theory]
     [InlineData(PersonField.Name, "nn")]
     [InlineData(PersonField.Surname, "WALSK")]
     [InlineData(PersonField.Gender, "fem")]
+    [InlineData(PersonField.Gender, "she/her")]
     [InlineData(PersonField.BirthDate, "1990-05")]
     [InlineData(PersonField.EmailAddress, "ANNA@")]
     [InlineData(PersonField.PhoneNumber, "123 456")]
     [InlineData(PersonField.HomeAddress, "main")]
     [InlineData(PersonField.Country, "pol")]
     [InlineData(PersonField.Note, "rien")]
-    public async Task GetFilteredPeople_PartialTerm_ReturnsOnlyMatchingPerson(PersonField field, string term)
+    public async Task GetPeople_PartialTerm_ReturnsOnlyMatchingPerson(PersonField field, string term)
     {
         (PersonResponse anna, _) = await AddAnnaAndJohn();
 
-        List<PersonResponse> response = await _peopleService.GetFilteredPeople(field, term);
+        List<PersonResponse> response = await _peopleService.GetPeople(field, term);
 
         response.Should().Equal(anna);
     }
 
-    [Fact]
-    public async Task GetFilteredPeople_MultipleMatches_ReturnsAllOfThem()
+    [Theory]
+    [InlineData(PersonField.Name, "n")]
+    [InlineData(PersonField.Gender, "ale")]
+    [InlineData((PersonField)99, "Anna")]
+    public async Task GetPeople_MatchingAllOrUndefinedField_ReturnsEveryone(PersonField field, string term)
     {
         (PersonResponse anna, PersonResponse john) = await AddAnnaAndJohn();
 
-        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Name, "n");
+        List<PersonResponse> response = await _peopleService.GetPeople(field, term);
 
-        response.Should().BeEquivalentTo([anna, john]);
-    }
-
-    [Fact]
-    public async Task GetFilteredPeople_GenderTerm_MatchesAnyPartOfDisplayName()
-    {
-        (PersonResponse anna, PersonResponse john) = await AddAnnaAndJohn();
-
-        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Gender, "ale");
-
-        response.Should().BeEquivalentTo([anna, john]);
-    }
-
-    [Fact]
-    public async Task GetFilteredPeople_GenderDisplayName_ReturnsMatchingPerson()
-    {
-        PersonResponse alex = await AddValidPerson(
-            new PersonAddRequest { Name = "Alex", Gender = Gender.NonBinary }
-        );
-
-        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Gender, "non-b");
-
-        response.Should().Equal(alex);
+        response.Should().Equal(anna, john);
     }
 
     [Theory]
     [InlineData(PersonField.Name, "Peter")]
     [InlineData(PersonField.Gender, "other")]
     [InlineData(PersonField.BirthDate, "20.05.1990")]
-    [InlineData((PersonField)99, "Anna")]
-    public async Task GetFilteredPeople_NoMatch_ReturnsEmptyList(PersonField field, string term)
+    public async Task GetPeople_NoMatch_ReturnsEmptyList(PersonField field, string term)
     {
         await AddAnnaAndJohn();
 
-        List<PersonResponse> response = await _peopleService.GetFilteredPeople(field, term);
+        List<PersonResponse> response = await _peopleService.GetPeople(field, term);
 
         response.Should().BeEmpty();
     }
@@ -215,13 +196,13 @@ public class PeopleServiceTests : TestsBase
     [Theory]
     [InlineData(null)]
     [InlineData("")]
-    public async Task GetFilteredPeople_MissingTerm_ReturnsEmptyList(string? term)
+    public async Task GetPeople_MissingTerm_ReturnsEveryone(string? term)
     {
-        await AddValidPerson();
+        PersonResponse person = await AddValidPerson();
 
-        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Name, term!);
+        List<PersonResponse> response = await _peopleService.GetPeople(filterTerm: term);
 
-        response.Should().BeEmpty();
+        response.Should().Equal(person);
     }
 
     [Theory]
@@ -233,47 +214,60 @@ public class PeopleServiceTests : TestsBase
     [InlineData(PersonField.HomeAddress)]
     [InlineData(PersonField.Country)]
     [InlineData(PersonField.Note)]
-    public async Task GetFilteredPeople_MissingFieldValue_ReturnsEmptyList(PersonField field)
+    public async Task GetPeople_MissingFieldValue_ReturnsEmptyList(PersonField field)
     {
         await AddValidPerson("John");
 
-        List<PersonResponse> response = await _peopleService.GetFilteredPeople(field, "a");
+        List<PersonResponse> response = await _peopleService.GetPeople(field, "a");
 
         response.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task GetFilteredPeople_DeletedCountry_ReturnsEmptyList()
+    public async Task GetPeople_PhoneCodeTerm_MatchesDisplayedNumber()
+    {
+        CountryResponse? poland = await _countriesService.AddCountry(new() { Name = "Poland", PhoneCode = "+48" });
+        PersonResponse anna = await AddValidPerson(
+            new PersonAddRequest { Name = "Anna", PhoneNumber = "123456789", CountryId = poland!.Id }
+        );
+
+        List<PersonResponse> response = await _peopleService.GetPeople(PersonField.PhoneNumber, "+48 123 456");
+
+        response.Should().Equal(anna);
+    }
+
+    [Fact]
+    public async Task GetPeople_DeletedCountry_ReturnsEmptyList()
     {
         CountryResponse poland = await AddValidCountry("Poland");
         await AddValidPerson(CreateAnnaRequest(poland.Id));
         await _countriesService.DeleteCountry(poland.Id);
 
-        List<PersonResponse> response = await _peopleService.GetFilteredPeople(PersonField.Country, "Poland");
+        List<PersonResponse> response = await _peopleService.GetPeople(PersonField.Country, "Poland");
 
         response.Should().BeEmpty();
     }
     #endregion
 
-    #region SortPeople
+    #region GetPeople Sorting
     [Theory]
     [MemberData(nameof(AscendingOrders))]
-    public async Task SortPeople_Ascending_ReturnsPeopleInAscendingOrder(PersonField field, string[] expectedNames)
+    public async Task GetPeople_Ascending_ReturnsPeopleInAscendingOrder(PersonField field, string[] expectedNames)
     {
-        List<PersonResponse> people = await AddPeopleToSort();
+        await AddPeopleToSort();
 
-        List<PersonResponse> response = await _peopleService.SortPeople(people, field, SortOrder.Asc);
+        List<PersonResponse> response = await _peopleService.GetPeople(sortField: field);
 
         response.Select(p => p.Name).Should().Equal(expectedNames);
     }
 
     [Theory]
     [MemberData(nameof(AscendingOrders))]
-    public async Task SortPeople_Descending_ReturnsPeopleInDescendingOrder(PersonField field, string[] expectedNames)
+    public async Task GetPeople_Descending_ReturnsPeopleInDescendingOrder(PersonField field, string[] expectedNames)
     {
-        List<PersonResponse> people = await AddPeopleToSort();
+        await AddPeopleToSort();
 
-        List<PersonResponse> response = await _peopleService.SortPeople(people, field, SortOrder.Desc);
+        List<PersonResponse> response = await _peopleService.GetPeople(sortField: field, sortOrder: SortOrder.Desc);
 
         response.Select(p => p.Name).Should().Equal(Enumerable.Reverse(expectedNames));
     }
@@ -287,69 +281,85 @@ public class PeopleServiceTests : TestsBase
     [InlineData(PersonField.HomeAddress)]
     [InlineData(PersonField.Country)]
     [InlineData(PersonField.Note)]
-    public async Task SortPeople_MissingFieldValue_IsAlwaysLast(PersonField field)
+    public async Task GetPeople_SortByMissingValue_IsAlwaysLast(PersonField field)
     {
-        (PersonResponse anna, PersonResponse john) = await AddAnnaAndJohn();
+        await AddAnnaAndJohn();
         PersonResponse peter = await AddValidPerson("Peter");
 
-        List<PersonResponse> ascending = await _peopleService.SortPeople([peter, anna, john], field, SortOrder.Asc);
-        List<PersonResponse> descending = await _peopleService.SortPeople([peter, anna, john], field, SortOrder.Desc);
+        List<PersonResponse> ascending = await _peopleService.GetPeople(sortField: field);
+        List<PersonResponse> descending = await _peopleService.GetPeople(sortField: field, sortOrder: SortOrder.Desc);
 
         ascending.Should().EndWith(peter);
         descending.Should().EndWith(peter);
     }
 
     [Theory]
-    [InlineData(SortOrder.Asc)]
-    [InlineData(SortOrder.Desc)]
-    public async Task SortPeople_EqualValues_KeepsOriginalOrder(SortOrder order)
-    {
-        PersonResponse first = await AddValidPerson("John");
-        PersonResponse second = await AddValidPerson("John");
-
-        List<PersonResponse> response = await _peopleService.SortPeople([second, first], PersonField.Name, order);
-
-        response.Should().Equal(second, first);
-    }
-
-    [Fact]
-    public async Task SortPeople_ValidRequest_DoesNotModifyOriginalList()
-    {
-        List<PersonResponse> people = await AddPeopleToSort();
-        List<PersonResponse> original = [.. people];
-
-        List<PersonResponse> response = await _peopleService.SortPeople(people, PersonField.Name, SortOrder.Asc);
-
-        response.Should().NotBeSameAs(people);
-        people.Should().Equal(original);
-    }
-
-    [Fact]
-    public async Task SortPeople_EmptyList_ReturnsEmptyList()
-    {
-        List<PersonResponse> response = await _peopleService.SortPeople([], PersonField.Name, SortOrder.Asc);
-
-        response.Should().BeEmpty();
-    }
-
-    [Theory]
     [InlineData((PersonField)99, SortOrder.Asc)]
     [InlineData(PersonField.Name, (SortOrder)99)]
-    public async Task SortPeople_UndefinedArgument_ReturnsEmptyList(PersonField field, SortOrder order)
+    public async Task GetPeople_UndefinedSortArgument_ReturnsEveryone(PersonField field, SortOrder order)
     {
         List<PersonResponse> people = await AddPeopleToSort();
 
-        List<PersonResponse> response = await _peopleService.SortPeople(people, field, order);
+        List<PersonResponse> response = await _peopleService.GetPeople(sortField: field, sortOrder: order);
+
+        response.Should().BeEquivalentTo(people);
+    }
+
+    [Fact]
+    public async Task GetPeople_AgeTerm_AccountsForUpcomingBirthday()
+    {
+        DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+        await AddValidPerson(new PersonAddRequest { Name = "Anna", BirthDate = today.AddYears(-30) });
+        PersonResponse john = await AddValidPerson(
+            new PersonAddRequest { Name = "John", BirthDate = today.AddYears(-30).AddDays(1) }
+        );
+
+        List<PersonResponse> response = await _peopleService.GetPeople(PersonField.BirthDate, "(29)");
+
+        response.Should().Equal(john);
+    }
+
+    [Fact]
+    public async Task GetPeople_NumberWithPlus_DoesNotAddPhoneCode()
+    {
+        CountryResponse poland = await AddValidCountry("Poland", "+48");
+        await AddValidPerson(
+            new PersonAddRequest { Name = "John", PhoneNumber = "+1 987 654 321", CountryId = poland.Id }
+        );
+
+        List<PersonResponse> response = await _peopleService.GetPeople(PersonField.PhoneNumber, "+48");
 
         response.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task SortPeople_NullList_ThrowsArgumentNullException()
+    public async Task GetPeople_SortByPhoneNumber_IncludesPhoneCode()
     {
-        Func<Task> act = () => _peopleService.SortPeople(null!, PersonField.Name, SortOrder.Asc);
+        CountryResponse poland = await AddValidCountry("Poland", "+48");
+        CountryResponse usa = await AddValidCountry("USA", "+1");
+        PersonResponse anna = await AddValidPerson(
+            new PersonAddRequest { Name = "Anna", PhoneNumber = "111", CountryId = poland.Id }
+        );
+        PersonResponse john = await AddValidPerson(
+            new PersonAddRequest { Name = "John", PhoneNumber = "999", CountryId = usa.Id }
+        );
 
-        await act.Should().ThrowExactlyAsync<ArgumentNullException>();
+        List<PersonResponse> response = await _peopleService.GetPeople(sortField: PersonField.PhoneNumber);
+
+        response.Should().Equal(john, anna);
+    }
+
+    [Fact]
+    public async Task GetPeople_FilterAndSort_AppliesBoth()
+    {
+        (PersonResponse anna, PersonResponse john) = await AddAnnaAndJohn();
+        await AddValidPerson("Peter");
+
+        List<PersonResponse> response = await _peopleService.GetPeople(
+            PersonField.Name, "n", PersonField.Name, SortOrder.Desc
+        );
+
+        response.Should().Equal(john, anna);
     }
     #endregion
 
@@ -369,7 +379,7 @@ public class PeopleServiceTests : TestsBase
         Func<Task> act = () => _peopleService.AddPerson(request);
 
         await act.Should().ThrowExactlyAsync<ArgumentException>();
-        (await _peopleService.GetAllPeople()).Should().BeEmpty();
+        (await _peopleService.GetPeople()).Should().BeEmpty();
     }
 
     [Fact]
@@ -465,7 +475,7 @@ public class PeopleServiceTests : TestsBase
         PersonResponse second = await AddValidPerson(request);
 
         second.Id.Should().NotBe(first.Id);
-        (await _peopleService.GetAllPeople()).Should().HaveCount(2);
+        (await _peopleService.GetPeople()).Should().HaveCount(2);
     }
 
     [Fact]
@@ -476,7 +486,7 @@ public class PeopleServiceTests : TestsBase
         PersonResponse? response = await _peopleService.AddPerson(request);
 
         response.Should().BeNull();
-        (await _peopleService.GetAllPeople()).Should().BeEmpty();
+        (await _peopleService.GetPeople()).Should().BeEmpty();
     }
 
     [Fact]
@@ -525,7 +535,7 @@ public class PeopleServiceTests : TestsBase
         );
 
         response.Should().BeNull();
-        (await _peopleService.GetAllPeople()).Should().Equal(person);
+        (await _peopleService.GetPeople()).Should().Equal(person);
     }
 
     [Fact]
@@ -603,7 +613,7 @@ public class PeopleServiceTests : TestsBase
         bool result = await _peopleService.DeletePerson(Guid.NewGuid());
 
         result.Should().BeFalse();
-        (await _peopleService.GetAllPeople()).Should().Equal(person);
+        (await _peopleService.GetPeople()).Should().Equal(person);
     }
 
     [Fact]
@@ -615,7 +625,7 @@ public class PeopleServiceTests : TestsBase
         bool result = await _peopleService.DeletePerson(deleted.Id);
 
         result.Should().BeTrue();
-        (await _peopleService.GetAllPeople()).Should().Equal(kept);
+        (await _peopleService.GetPeople()).Should().Equal(kept);
     }
     #endregion
 
@@ -701,9 +711,11 @@ public class PeopleServiceTests : TestsBase
         ];
     }
 
-    private async Task<CountryResponse> AddValidCountry(string name)
+    private async Task<CountryResponse> AddValidCountry(string name, string? phoneCode = null)
     {
-        CountryResponse? response = await _countriesService.AddCountry(new() { Name = name });
+        CountryResponse? response = await _countriesService.AddCountry(
+            new() { Name = name, PhoneCode = phoneCode }
+        );
         response.Should().NotBeNull();
 
         return response!;

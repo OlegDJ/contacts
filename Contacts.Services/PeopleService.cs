@@ -6,9 +6,9 @@ using Contacts.Entities;
 using Contacts.Services.Extensions;
 using Contacts.ServiceContracts;
 using Contacts.Dtos.People;
-using Contacts.Dtos.Countries;
 using Contacts.Dtos.Enums;
 using Contacts.Dtos.Validation;
+using Contacts.Dtos.Formatting;
 
 namespace Contacts.Services;
 
@@ -27,53 +27,80 @@ public class PeopleService(
         return person?.ToPersonResponse();
     }
 
-    public async Task<List<PersonResponse>> GetAllPeople() =>
-        await _db.Person.Select(p => p.ToPersonResponse()).ToListAsync();
+    private record PersonToDisplay(
+        PersonResponse Person,
+        string? GenderToDisplay,
+        string? BirthDateToDisplay,
+        string? PhoneNumberToDisplay,
+        string? CountryName
+    );
 
-    public async Task<List<PersonResponse>> GetFilteredPeople(
-        PersonField filterField,
-        string filterTerm
+    public async Task<List<PersonResponse>> GetPeople(
+        PersonField filterField = PersonField.Name,
+        string? filterTerm = null,
+        PersonField sortField = PersonField.Name,
+        SortOrder sortOrder = SortOrder.Asc
     )
     {
-        if (string.IsNullOrEmpty(filterTerm)) return [];
+        List<PersonToDisplay> people = [];
 
-        List<PersonResponse> people = await GetAllPeople();
-        List<CountryResponse> countries = filterField == PersonField.Country ?
-            await _countriesService.GetAllCountries() : [];
+        List<Person> person = await _db.Person.Include(p => p.Country).ToListAsync();
+        foreach (Person p in person)
+        {
+            PersonResponse response = p.ToPersonResponse();
+            people.Add(
+                new(
+                    response,
+                    response.Gender is Gender gender ?
+                        FormattingHelper.GenderToDisplay(gender) : null,
+                    response.BirthDate is DateOnly birthDate ?
+                        FormattingHelper.BirthDateToDisplay(birthDate) : null,
+                    response.PhoneNumber is string phoneNumber ?
+                        FormattingHelper.PhoneNumberToDisplay(phoneNumber, p.Country?.PhoneCode) : null,
+                    p.Country?.Name
+                )
+            );
+        }
+
+        people = FilterPeople(people, filterField, filterTerm);
+
+        people = SortPeople(people, sortField, sortOrder);
+
+        return [.. people.Select(p => p.Person)];
+    }
+
+    private static List<PersonToDisplay> FilterPeople(
+        List<PersonToDisplay> people,
+        PersonField filterField,
+        string? filterTerm
+    )
+    {
+        if (string.IsNullOrEmpty(filterTerm)) return people;
 
         bool matches(string? field) =>
             field?.Contains(filterTerm, StringComparison.OrdinalIgnoreCase) == true;
         return filterField switch
         {
-            PersonField.Name => [.. people.Where(p => matches(p.Name))],
-            PersonField.Surname => [.. people.Where(p => matches(p.Surname))],
-            PersonField.Gender => [.. people.Where(p =>
-                p.Gender is Gender gender && matches(DisplayEnums.Genders[gender])
-            )],
-            PersonField.BirthDate => [.. people.Where(p =>
-                matches(p.BirthDate?.ToString("yyyy-MM-dd"))
-            )],
-            PersonField.EmailAddress => [.. people.Where(p => matches(p.EmailAddress))],
-            PersonField.PhoneNumber => [.. people.Where(p => matches(p.PhoneNumber))],
-            PersonField.HomeAddress => [.. people.Where(p => matches(p.HomeAddress))],
-            PersonField.Country => [.. people.Where(p =>
-                matches(countries.FirstOrDefault(c => c.Id == p.CountryId)?.Name)
-            )],
-            PersonField.Note => [.. people.Where(p => matches(p.Note))],
-            _ => []
+            PersonField.Name => [.. people.Where(p => matches(p.Person.Name))],
+            PersonField.Surname => [.. people.Where(p => matches(p.Person.Surname))],
+            PersonField.Gender => [.. people.Where(p => matches(p.GenderToDisplay))],
+            PersonField.BirthDate => [.. people.Where(p => matches(p.BirthDateToDisplay))],
+            PersonField.EmailAddress => [.. people.Where(p => matches(p.Person.EmailAddress))],
+            PersonField.PhoneNumber => [.. people.Where(p => matches(p.PhoneNumberToDisplay))],
+            PersonField.HomeAddress => [.. people.Where(p => matches(p.Person.HomeAddress))],
+            PersonField.Country => [.. people.Where(p => matches(p.CountryName))],
+            PersonField.Note => [.. people.Where(p => matches(p.Person.Note))],
+            _ => people
         };
     }
 
-    public async Task<List<PersonResponse>> SortPeople(
-        List<PersonResponse> people,
+    private static List<PersonToDisplay> SortPeople(
+        List<PersonToDisplay> people,
         PersonField sortField,
         SortOrder sortOrder
     )
     {
-        List<CountryResponse> countries = sortField == PersonField.Country ?
-            await _countriesService.GetAllCountries() : [];
-
-        List<PersonResponse> sorted(Func<PersonResponse, string?> keySelector) => sortOrder switch
+        List<PersonToDisplay> sorted(Func<PersonToDisplay, string?> keySelector) => sortOrder switch
         {
             SortOrder.Asc => [.. people
                 .OrderBy(p => string.IsNullOrWhiteSpace(keySelector(p)))
@@ -81,24 +108,20 @@ public class PeopleService(
             SortOrder.Desc => [.. people
                 .OrderBy(p => string.IsNullOrWhiteSpace(keySelector(p)))
                 .ThenByDescending(keySelector, StringComparer.OrdinalIgnoreCase)],
-            _ => []
+            _ => people
         };
         return sortField switch
         {
-            PersonField.Name => sorted(p => p.Name),
-            PersonField.Surname => sorted(p => p.Surname),
-            PersonField.Gender => sorted(p =>
-                p.Gender is Gender gender ? DisplayEnums.Genders[gender] : null
-            ),
-            PersonField.BirthDate => sorted(p => p.BirthDate?.ToString("yyyy-MM-dd")),
-            PersonField.EmailAddress => sorted(p => p.EmailAddress),
-            PersonField.PhoneNumber => sorted(p => p.PhoneNumber),
-            PersonField.HomeAddress => sorted(p => p.HomeAddress),
-            PersonField.Country => sorted(p =>
-                countries.FirstOrDefault(c => c.Id == p.CountryId)?.Name
-            ),
-            PersonField.Note => sorted(p => p.Note),
-            _ => []
+            PersonField.Name => sorted(p => p.Person.Name),
+            PersonField.Surname => sorted(p => p.Person.Surname),
+            PersonField.Gender => sorted(p => p.GenderToDisplay),
+            PersonField.BirthDate => sorted(p => p.BirthDateToDisplay),
+            PersonField.EmailAddress => sorted(p => p.Person.EmailAddress),
+            PersonField.PhoneNumber => sorted(p => p.PhoneNumberToDisplay),
+            PersonField.HomeAddress => sorted(p => p.Person.HomeAddress),
+            PersonField.Country => sorted(p => p.CountryName),
+            PersonField.Note => sorted(p => p.Person.Note),
+            _ => people
         };
     }
 

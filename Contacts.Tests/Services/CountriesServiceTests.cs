@@ -54,22 +54,22 @@ public class CountriesServiceTests : TestsBase
     }
     #endregion
 
-    #region GetAllCountries
+    #region GetCountries
     [Fact]
-    public async Task GetAllCountries_NoCountries_ReturnsEmptyList()
+    public async Task GetCountries_NoCountries_ReturnsEmptyList()
     {
-        List<CountryResponse> response = await _countriesService.GetAllCountries();
+        List<CountryResponse> response = await _countriesService.GetCountries();
 
         response.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task GetAllCountries_MultipleCountries_ReturnsAllOfThem()
+    public async Task GetCountries_MultipleCountries_ReturnsAllOfThem()
     {
         CountryResponse first = await AddValidCountry();
         CountryResponse second = await AddValidCountry();
 
-        List<CountryResponse> response = await _countriesService.GetAllCountries();
+        List<CountryResponse> response = await _countriesService.GetCountries();
 
         response.Should().BeEquivalentTo([first, second]);
     }
@@ -93,7 +93,7 @@ public class CountriesServiceTests : TestsBase
         Func<Task> act = () => _countriesService.AddCountry(request);
 
         await act.Should().ThrowExactlyAsync<ArgumentException>();
-        (await _countriesService.GetAllCountries()).Should().BeEmpty();
+        (await _countriesService.GetCountries()).Should().BeEmpty();
     }
 
     [Fact]
@@ -140,7 +140,7 @@ public class CountriesServiceTests : TestsBase
         await AddValidCountry("USA", "+1");
         await AddValidCountry("Canada", "+1");
 
-        (await _countriesService.GetAllCountries()).Should().HaveCount(2);
+        (await _countriesService.GetCountries()).Should().HaveCount(2);
     }
 
     [Theory]
@@ -154,7 +154,7 @@ public class CountriesServiceTests : TestsBase
         CountryResponse? response = await _countriesService.AddCountry(new() { Name = duplicateName });
 
         response.Should().BeNull();
-        (await _countriesService.GetAllCountries()).Should().Equal(original);
+        (await _countriesService.GetCountries()).Should().Equal(original);
     }
     #endregion
 
@@ -197,7 +197,7 @@ public class CountriesServiceTests : TestsBase
         );
 
         response.Should().BeNull();
-        (await _countriesService.GetAllCountries()).Should().Equal(country);
+        (await _countriesService.GetCountries()).Should().Equal(country);
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public class CountriesServiceTests : TestsBase
         CountryResponse? response = await _countriesService.EditCountry(request);
 
         response.Should().BeEquivalentTo(request);
-        (await _countriesService.GetAllCountries()).Should().BeEquivalentTo([response!, canada]);
+        (await _countriesService.GetCountries()).Should().BeEquivalentTo([response!, canada]);
     }
 
     [Fact]
@@ -283,7 +283,7 @@ public class CountriesServiceTests : TestsBase
         bool result = await _countriesService.DeleteCountry(Guid.NewGuid());
 
         result.Should().BeFalse();
-        (await _countriesService.GetAllCountries()).Should().Equal(country);
+        (await _countriesService.GetCountries()).Should().Equal(country);
     }
 
     [Fact]
@@ -295,7 +295,7 @@ public class CountriesServiceTests : TestsBase
         bool result = await _countriesService.DeleteCountry(deleted.Id);
 
         result.Should().BeTrue();
-        (await _countriesService.GetAllCountries()).Should().Equal(kept);
+        (await _countriesService.GetCountries()).Should().Equal(kept);
     }
 
     [Fact]

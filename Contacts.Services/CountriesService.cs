@@ -2,11 +2,11 @@
 using Microsoft.EntityFrameworkCore.Storage;
 using Contacts.DataAccess;
 using Contacts.DataAccess.MockData;
+using Contacts.Entities;
+using Contacts.Services.Extensions;
+using Contacts.ServiceContracts;
 using Contacts.Dtos.Countries;
 using Contacts.Dtos.Validation;
-using Contacts.Entities;
-using Contacts.ServiceContracts;
-using Contacts.Services.Extensions;
 
 namespace Contacts.Services;
 
@@ -20,7 +20,7 @@ public class CountriesService(ContactsDbContext db) : ICountriesService
         return country?.ToCountryResponse();
     }
 
-    public async Task<List<CountryResponse>> GetAllCountries() =>
+    public async Task<List<CountryResponse>> GetCountries() =>
         await _db.Country.Select(c => c.ToCountryResponse()).ToListAsync();
 
     public async Task<CountryResponse?> AddCountry(CountryAddRequest request)

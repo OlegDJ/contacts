@@ -27,8 +27,8 @@
                     foreach (CountryResponse country in Model.Countries)
                     {
                         <tr>
-                            <td>@country.Name</td>
-                            <td>@country.PhoneCode</td>
+                            <td class="text-nowrap">@country.Name</td>
+                            <td class="text-nowrap">@country.PhoneCode</td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-sm btn-outline-primary"
                                     asp-controller="Admin"

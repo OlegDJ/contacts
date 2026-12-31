@@ -7,26 +7,15 @@ public interface IPeopleService
 {
     Task<PersonResponse?> GetPersonById(Guid id);
 
-    Task<List<PersonResponse>> GetAllPeople();
-
     /// <returns>
-    /// Filtered list of PersonResponse if succeeded; otherwise, empty list.
+    /// Filtered and sorted list of PersonResponse.
+    /// If no arguments given, all people sorted by name.
     /// </returns>
-    Task<List<PersonResponse>> GetFilteredPeople(
-        PersonField filterField,
-        string filterTerm
-    );
-
-    /// <param name="people">
-    /// List of PersonResponse to sort. The original instance is not modified.
-    /// </param>
-    /// <returns>
-    /// New, sorted list of PersonResponse if succeeded; otherwise, empty list.
-    /// </returns>
-    Task<List<PersonResponse>> SortPeople(
-        List<PersonResponse> people,
-        PersonField sortField,
-        SortOrder sortOrder
+    Task<List<PersonResponse>> GetPeople(
+        PersonField filterField = PersonField.Name,
+        string? filterTerm = null,
+        PersonField sortField = PersonField.Name,
+        SortOrder sortOrder = SortOrder.Asc
     );
 
     /// <returns>Added person in PersonResponse if succeeded; otherwise, null.</returns>

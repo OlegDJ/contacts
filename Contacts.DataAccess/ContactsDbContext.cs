@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Contacts.Entities;
 using Contacts.DataAccess.MockData;
+using Contacts.Entities;
 
 namespace Contacts.DataAccess;
 
@@ -21,7 +21,7 @@ public class ContactsDbContext(DbContextOptions options) : DbContext(options)
         modelBuilder.Entity<Country>().HasIndex(c => c.Name).IsUnique();
 
         modelBuilder.Entity<Person>()
-            .HasOne<Country>()
+            .HasOne(p => p.Country)
             .WithMany()
             .HasForeignKey(p => p.CountryId)
             .OnDelete(DeleteBehavior.SetNull);

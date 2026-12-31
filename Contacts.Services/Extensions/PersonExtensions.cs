@@ -26,7 +26,7 @@ public static class PersonExtensions
         if (gender == null) return null;
 
         if (!Enum.TryParse(gender, out Gender result) || !Enum.IsDefined(result))
-            throw new InvalidOperationException($"Invalid gender \"{gender}\".");
+            throw new InvalidOperationException();
         else return result;
     }
 

@@ -20,7 +20,7 @@ public class AdminController(
 
     public async Task<IActionResult> Index()
     {
-        IndexViewModel viewModel = new(await _countriesService.GetAllCountries());
+        IndexViewModel viewModel = new(await _countriesService.GetCountries());
 
         return View(viewModel);
     }

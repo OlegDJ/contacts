@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Contacts.Entities;
 
@@ -28,6 +29,9 @@ public class Person
     public string? HomeAddress { get; set; }
 
     public Guid? CountryId { get; set; }
+
+    [ForeignKey("CountryId")]
+    public virtual Country? Country { get; set; }
 
     [MaxLength(500)]
     public string? Note { get; set; }

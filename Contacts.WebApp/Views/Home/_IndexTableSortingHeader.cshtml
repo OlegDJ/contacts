@@ -2,20 +2,16 @@
 
 @{
     PersonField field = (PersonField)ViewData["HeaderField"]!;
-    string displayField = DisplayEnums.PersonFields[field];
+    string formattedField = FormattedEnums.PersonFields[field];
 
     bool isSelected = field == Model.CurSortField;
 
     SortOrder curSortOrder = isSelected && Model.CurSortOrder == SortOrder.Asc ?
         SortOrder.Asc : SortOrder.Desc;
-    string displayCurSortOrder = DisplayEnums.SortOrders[curSortOrder];
-    
+
     SortOrder otherSortOrder = isSelected && Model.CurSortOrder == SortOrder.Asc ?
         SortOrder.Desc : SortOrder.Asc;
-    string displayOtherSortOrder = DisplayEnums.SortOrders[otherSortOrder];
-
-    string displaySortOrderText = isSelected ?
-        $"({displayCurSortOrder} to {displayOtherSortOrder})" : $"({displayOtherSortOrder})";
+    string formattedOtherSortOrder = FormattedEnums.SortOrders[otherSortOrder];
 
     Dictionary<string, string?> routeData = new()
     {
@@ -26,12 +22,12 @@
     };
 }
 <th>
-    <p class="mb-0">
-        @displayField
+    <p class="text-nowrap mb-3">
+        @formattedField
         <a asp-controller="Home"
             asp-action="Index"
             asp-all-route-data="routeData">
-            @displaySortOrderText
+            @(isSelected ? formattedOtherSortOrder : "Sort")
         </a>
     </p>
 </th>

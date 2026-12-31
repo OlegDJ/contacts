@@ -6,7 +6,8 @@ public interface ICountriesService
 {
     Task<CountryResponse?> GetCountryById(Guid id);
 
-    Task<List<CountryResponse>> GetAllCountries();
+    /// <returns>List of all existing country entries in CountryResponse.</returns>
+    Task<List<CountryResponse>> GetCountries();
     
     /// <returns>Added country in CountryResponse if succeeded; otherwise, null.</returns>
     Task<CountryResponse?> AddCountry(CountryAddRequest request);

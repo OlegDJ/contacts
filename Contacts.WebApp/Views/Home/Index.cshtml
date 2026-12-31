@@ -10,7 +10,7 @@
     <label class="col-auto col-form-label" for="filter-field">Filter By</label>
     <div class="col-auto">
         <select id="filter-field" class="form-select" name="filterField">
-            @foreach (var field in DisplayEnums.PersonFields)
+            @foreach (var field in FormattedEnums.PersonFields)
             {
                 if (field.Key == Model.CurFilterField)
                 {
@@ -63,7 +63,7 @@
     <table class="table table-striped table-hover align-middle">
         <thead>
             <tr>
-                @foreach (var field in DisplayEnums.PersonFields)
+                @foreach (var field in FormattedEnums.PersonFields)
                 {
                     @await Html.PartialAsync(
                         "_IndexTableSortingHeader",
@@ -94,19 +94,34 @@
                 foreach (PersonResponse person in Model.People)
                 {
                     <tr>
-                        <td>@person.Name</td>
-                        <td>@person.Surname</td>
-                        <td>
+                        <td class="text-nowrap">@person.Name</td>
+                        <td class="text-nowrap">@person.Surname</td>
+                        <td class="text-nowrap">
                             @if (person.Gender != null)
                             {
-                                @DisplayEnums.Genders[person.Gender.Value]
+                                @FormattingHelper.GenderToDisplay(person.Gender.Value)
                             }
                         </td>
-                        <td class="text-nowrap">@person.BirthDate?.ToString("yyyy-MM-dd")</td>
-                        <td>@person.EmailAddress</td>
-                        <td>@person.PhoneNumber</td>
-                        <td>@person.HomeAddress</td>
-                        <td>
+                        <td class="text-nowrap">
+                            @if (person.BirthDate != null)
+                            {
+                                @FormattingHelper.BirthDateToDisplay(person.BirthDate.Value)
+                            }
+                        </td>
+                        <td class="text-nowrap">@person.EmailAddress</td>
+                        <td class="text-nowrap">
+                            @if (person.PhoneNumber != null)
+                            {
+                                @FormattingHelper.PhoneNumberToDisplay(
+                                    person.PhoneNumber,
+                                    Model.Countries.FirstOrDefault(c =>
+                                        c.Id == person.CountryId
+                                    )?.PhoneCode
+                                )
+                            }
+                        </td>
+                        <td class="text-nowrap">@person.HomeAddress</td>
+                        <td class="text-nowrap">
                             @if (person.CountryId != null && Model.Countries.Count > 0)
                             {
                                 @Model.Countries.FirstOrDefault(c =>

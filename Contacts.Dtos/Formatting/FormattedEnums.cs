@@ -1,10 +1,8 @@
-﻿namespace Contacts.Dtos.Enums;
+﻿using Contacts.Dtos.Enums;
 
-/// <summary>
-/// Contains dictionaries of enums and their
-/// display names used both in services and the web app.
-/// </summary>
-public static class DisplayEnums
+namespace Contacts.Dtos.Formatting;
+
+public static class FormattedEnums
 {
     public static readonly IReadOnlyDictionary<PersonField, string> PersonFields =
         new Dictionary<PersonField, string>
@@ -27,6 +25,15 @@ public static class DisplayEnums
             { Gender.Female, "Female" },
             { Gender.NonBinary, "Non-Binary" },
             { Gender.Other, "Other" }
+        };
+
+    public static readonly IReadOnlyDictionary<Gender, string?> Pronouns =
+        new Dictionary<Gender, string?>
+        {
+            { Gender.Male, "He/Him" },
+            { Gender.Female, "She/Her" },
+            { Gender.NonBinary, "They/Them" },
+            { Gender.Other, null }
         };
 
     public static readonly IReadOnlyDictionary<SortOrder, string> SortOrders =

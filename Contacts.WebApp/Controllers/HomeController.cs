@@ -18,20 +18,20 @@ public class HomeController(
     private readonly ICountriesService _countriesService = countriesService;
 
     public async Task<IActionResult> Index(
-        PersonField filterField = PersonField.Name,
-        string? filterTerm = "",
-        PersonField sortField = PersonField.Name,
-        SortOrder sortOrder = SortOrder.Asc
+        PersonField filterField,
+        string? filterTerm,
+        PersonField sortField,
+        SortOrder sortOrder
     )
     {
-        List<PersonResponse> people;
-        if (!string.IsNullOrEmpty(filterTerm))
-            people = await _peopleService.GetFilteredPeople(filterField, filterTerm);
-        else
-            people = await _peopleService.GetAllPeople();
-        people = await _peopleService.SortPeople(people, sortField, sortOrder);
+        List<PersonResponse> people = await _peopleService.GetPeople(
+            filterField,
+            filterTerm,
+            sortField,
+            sortOrder
+        );
 
-        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        List<CountryResponse> countries = await _countriesService.GetCountries();
 
         IndexViewModel viewModel = new(
             people,
@@ -49,7 +49,7 @@ public class HomeController(
     {
         PersonAddRequest request = new() { Name = string.Empty };
 
-        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        List<CountryResponse> countries = await _countriesService.GetCountries();
 
         AddPersonViewModel viewModel = new(request, countries);
         return View(viewModel);
@@ -94,7 +94,7 @@ public class HomeController(
             Note = response.Note
         };
 
-        List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        List<CountryResponse> countries = await _countriesService.GetCountries();
 
         EditPersonViewModel viewModel = new(request, countries);
         return View(viewModel);
